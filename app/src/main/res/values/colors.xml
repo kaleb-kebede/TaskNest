@@ -18,4 +18,26 @@
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent_teal">#261A5B69</color> <!-- 15% opacity primary -->
+    
+    <!-- All Tasks Screen Specific Colors -->
+    <!-- Card Backgrounds -->
+    <color name="task_bg_work">#ECF1ED</color>
+    <color name="task_bg_finance">#F6F2EC</color>
+    <color name="task_bg_shopping">#EEF1ED</color>
+    <color name="task_bg_default">#F2F4F5</color>
+    
+    <!-- Chip Selected / Unselected -->
+    <color name="chip_selected_bg">#1A5B69</color>
+    <color name="chip_unselected_bg">#F2F4F5</color>
+    
+    <!-- Tag Pill Backgrounds -->
+    <color name="tag_bg_work">#DDE8E5</color>
+    <color name="tag_text_work">#1A5B69</color>
+    <color name="tag_bg_critical">#F3E2DB</color>
+    <color name="tag_text_critical">#DA983E</color>
+    <color name="tag_bg_finance">#F2E5D6</color>
+    <color name="tag_text_finance">#DA983E</color>
+    <color name="tag_bg_shopping">#D9E3DA</color>
+    <color name="tag_text_shopping">#1A5B69</color>
+    
 </resources>

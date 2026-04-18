@@ -56,27 +56,43 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupWeeklyOverview() {
         LinearLayout layoutWeeklyDates = findViewById(R.id.layoutWeeklyDates);
-        String[] days = {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"};
-        int[] numbers = {25, 26, 27, 28, 29, 30, 31};
+        String[] days = { "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN" };
+        int[] numbers = { 25, 26, 27, 28, 29, 30, 31 };
 
         for (int i = 0; i < days.length; i++) {
             android.view.View view = getLayoutInflater().inflate(R.layout.weekly_date_item, layoutWeeklyDates, false);
             ((android.widget.TextView) view.findViewById(R.id.textViewDayName)).setText(days[i]);
             ((android.widget.TextView) view.findViewById(R.id.textViewDayNumber)).setText(String.valueOf(numbers[i]));
-            if (i == 2) view.setSelected(true); // Default selection for WED 27
+            if (i == 2)
+                view.setSelected(true); // Default selection for WED 27
             layoutWeeklyDates.addView(view);
         }
     }
 
     private void setupBottomNavigation() {
-        com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = findViewById(R.id.bottomNavigationView);
+        com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = findViewById(
+                R.id.bottomNavigationView);
         bottomNav.setBackground(null);
         bottomNav.getMenu().getItem(2).setEnabled(false); // Placeholder for FAB
+        bottomNav.getMenu().getItem(0).setChecked(true); // Select Dashboard
+
+        bottomNav.setOnItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.nav_tasks) {
+                Intent intent = new Intent(MainActivity.this, TasksActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                return true;
+            }
+            return item.getItemId() == R.id.nav_dashboard;
+        });
     }
 
     private void addDummyData() {
-        taskViewModel.insert(new Task("Project Kickoff Meeting", "Internal sync", 0, "10:45 AM", "High", "INTERNAL", true));
-        taskViewModel.insert(new Task("Review Q3 Financial Invoices", "Tax documents review", 0, "11:00 AM", "High", "INVOICES", false));
-        taskViewModel.insert(new Task("Design System Update", "Update client A UI", 0, "01:30 PM", "Medium", "FREELANCE WORK", false));
+        taskViewModel
+                .insert(new Task("Project Kickoff Meeting", "Internal sync", 0, "10:45 AM", "High", "INTERNAL", true));
+        taskViewModel.insert(new Task("Review Q3 Financial Invoices", "Tax documents review", 0, "11:00 AM", "High",
+                "INVOICES", false));
+        taskViewModel.insert(new Task("Design System Update", "Update client A UI", 0, "01:30 PM", "Medium",
+                "FREELANCE WORK", false));
     }
 }

@@ -1,0 +1,117 @@
+package com.example.tasknest.adapters;
+
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.tasknest.R;
+import com.example.tasknest.models.Task;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHolder> {
+    private List<Task> tasks = new ArrayList<>();
+
+    @NonNull
+    @Override
+    public TaskHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View itemView = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.all_task_item, parent, false);
+        return new TaskHolder(itemView);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull TaskHolder holder, int position) {
+        Task currentTask = tasks.get(position);
+
+        holder.textViewTaskTitle.setText(currentTask.getTitle());
+        String category = currentTask.getCategory() != null ? currentTask.getCategory().toUpperCase() : "";
+        holder.textViewTag1.setText(category);
+
+        if (currentTask.isCompleted()) {
+            holder.imageViewCheck.setImageResource(R.drawable.bg_circle_filled);
+            holder.textViewTaskTitle
+                    .setPaintFlags(holder.textViewTaskTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            holder.textViewTaskTitle.setAlpha(0.5f);
+            holder.textViewTime.setText("Completed\n" + currentTask.getDueTime());
+            holder.textViewPriorityBadge.setVisibility(View.INVISIBLE);
+        } else {
+            holder.imageViewCheck.setImageResource(R.drawable.bg_circle_outline);
+            holder.textViewTaskTitle
+                    .setPaintFlags(holder.textViewTaskTitle.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+            holder.textViewTaskTitle.setAlpha(1.0f);
+            holder.textViewTime.setText("Due\n" + currentTask.getDueTime());
+            holder.textViewPriorityBadge.setVisibility(View.VISIBLE);
+            holder.textViewPriorityBadge.setText("Priority:\n" + currentTask.getPriority());
+        }
+
+        // Apply colors and secondary tag based on some mock data matching the UI
+        holder.textViewTag2.setVisibility(View.GONE);
+        int ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_default);
+        int tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_work);
+        int tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_work);
+
+        if ("WORK".equals(category)) {
+            ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_work);
+            tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_work);
+            tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_work);
+            if ("High".equals(currentTask.getPriority()) && !currentTask.isCompleted()) {
+                holder.textViewTag2.setVisibility(View.VISIBLE);
+                holder.textViewTag2.setText("CRITICAL");
+            }
+        } else if ("FINANCE".equals(category)) {
+            ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_finance);
+            tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_finance);
+            tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_finance);
+        } else if ("SHOPPING".equals(category)) {
+            ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_shopping);
+            tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_shopping);
+            tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_shopping);
+        }
+
+        holder.layoutTaskItem.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ctxColor));
+        holder.textViewTag1.setBackgroundTintList(android.content.res.ColorStateList.valueOf(tagBgColor));
+        holder.textViewTag1.setTextColor(tagTextColor);
+    }
+
+    @Override
+    public int getItemCount() {
+        return tasks.size();
+    }
+
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
+        notifyDataSetChanged();
+    }
+
+    class TaskHolder extends RecyclerView.ViewHolder {
+        LinearLayout layoutTaskItem;
+        ImageView imageViewCheck;
+        TextView textViewTaskTitle;
+        TextView textViewTag1;
+        TextView textViewTag2;
+        TextView textViewTime;
+        TextView textViewPriorityBadge;
+
+        public TaskHolder(@NonNull View itemView) {
+            super(itemView);
+            layoutTaskItem = itemView.findViewById(R.id.layoutTaskItem);
+            imageViewCheck = itemView.findViewById(R.id.imageViewCheck);
+            textViewTaskTitle = itemView.findViewById(R.id.textViewTaskTitle);
+            textViewTag1 = itemView.findViewById(R.id.textViewTag1);
+            textViewTag2 = itemView.findViewById(R.id.textViewTag2);
+            textViewTime = itemView.findViewById(R.id.textViewTime);
+            textViewPriorityBadge = itemView.findViewById(R.id.textViewPriorityBadge);
+        }
+    }
+}
