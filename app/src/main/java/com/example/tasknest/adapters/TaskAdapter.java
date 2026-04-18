@@ -29,8 +29,9 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskHolder> {
     public void onBindViewHolder(@NonNull TaskHolder holder, int position) {
         Task currentTask = tasks.get(position);
         holder.textViewTitle.setText(currentTask.getTitle());
-        holder.textViewDescription.setText(currentTask.getDescription());
-        holder.textViewPriority.setText(currentTask.getPriority());
+        holder.textViewCategory.setText(currentTask.getCategory());
+        holder.textViewPriority.setText("! Priority: " + currentTask.getPriority());
+        holder.textViewTime.setText("Due " + currentTask.getDueTime());
     }
 
     @Override
@@ -45,14 +46,16 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskHolder> {
 
     class TaskHolder extends RecyclerView.ViewHolder {
         private TextView textViewTitle;
-        private TextView textViewDescription;
+        private TextView textViewCategory;
         private TextView textViewPriority;
+        private TextView textViewTime;
 
         public TaskHolder(@NonNull View itemView) {
             super(itemView);
             textViewTitle = itemView.findViewById(R.id.textViewTitle);
-            textViewDescription = itemView.findViewById(R.id.textViewDescription);
+            textViewCategory = itemView.findViewById(R.id.textViewCategory);
             textViewPriority = itemView.findViewById(R.id.textViewPriority);
+            textViewTime = itemView.findViewById(R.id.textViewTime);
         }
     }
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_home_custom"
+        android:title="HOME" />
+    <item
+        android:id="@+id/nav_tasks"
+        android:icon="@drawable/ic_tasks_custom"
+        android:title="TASKS" />
+    <item
+        android:id="@+id/nav_placeholder"
+        android:title=""
+        android:enabled="false" />
+    <item
+        android:id="@+id/nav_calendar"
+        android:icon="@drawable/ic_calendar_custom"
+        android:title="CALENDAR" />
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@drawable/ic_settings_custom"
+        android:title="SETTINGS" />
+</menu>

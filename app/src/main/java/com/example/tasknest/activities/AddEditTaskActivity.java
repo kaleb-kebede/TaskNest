@@ -11,7 +11,7 @@ public class AddEditTaskActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main); // Placeholder layout
+        setContentView(R.layout.activity_add_edit_task);
         setTitle("Add/Edit Task");
     }
 }
