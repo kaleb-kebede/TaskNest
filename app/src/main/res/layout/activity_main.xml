@@ -10,15 +10,6 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-<<<<<<< HEAD
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.0"
-        tools:listitem="@layout/task_item" />
-=======
         android:paddingBottom="80dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
@@ -28,7 +19,6 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Header -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -62,7 +52,6 @@
                     app:tint="@color/on_surface" />
             </RelativeLayout>
 
-            <!-- Weekly Overview Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -86,7 +75,6 @@
                     android:gravity="end" />
             </LinearLayout>
 
-            <!-- Weekly Date Picker Placeholder -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -97,11 +85,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
-                    <!-- Date items will be added here -->
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <!-- Progress Card -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -114,7 +100,7 @@
                     android:background="@drawable/progress_card_gradient"
                     android:orientation="vertical"
                     android:padding="24dp">
-                    
+
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content">
@@ -135,7 +121,7 @@
                             android:textSize="32sp"
                             android:textStyle="bold" />
                     </RelativeLayout>
-                    
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -152,7 +138,7 @@
                         android:progress="64"
                         android:progressDrawable="@android:drawable/progress_horizontal"
                         android:layout_marginBottom="16dp" />
-                    
+
                     <TextView
                         android:id="@+id/textViewTasksRemaining"
                         android:layout_width="wrap_content"
@@ -164,7 +150,6 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Tasks Header -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -197,7 +182,6 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Navigation Bar -->
     <com.google.android.material.bottomappbar.BottomAppBar
         android:id="@+id/bottomAppBar"
         android:layout_width="match_parent"
@@ -219,28 +203,8 @@
             app:itemTextColor="@color/bottom_nav_item_selector"
             app:menu="@menu/bottom_nav_menu" />
     </com.google.android.material.bottomappbar.BottomAppBar>
->>>>>>> a13c4c3ded2e77dd20c665ff48ddc14e890dbb12
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddTask"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="@color/secondary"
-        app:layout_anchor="@id/bottomAppBar"
-        app:tint="@color/white"
-        app:elevation="8dp" />
-
-<<<<<<< HEAD
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:text="create task"
-        tools:layout_editor_absoluteX="163dp"
-        tools:layout_editor_absoluteY="592dp" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
-=======
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
->>>>>>> a13c4c3ded2e77dd20c665ff48ddc14e890dbb12
