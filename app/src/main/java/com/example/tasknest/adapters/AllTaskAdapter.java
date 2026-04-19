@@ -39,20 +39,34 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
         holder.textViewTag1.setText(category);
 
         if (currentTask.isCompleted()) {
-            holder.imageViewCheck.setImageResource(R.drawable.bg_circle_filled);
-            holder.textViewTaskTitle
-                    .setPaintFlags(holder.textViewTaskTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.textViewTaskTitle.setAlpha(0.5f);
-            holder.textViewTime.setText("Completed\n" + currentTask.getDueTime());
-            holder.textViewPriorityBadge.setVisibility(View.INVISIBLE);
+            // Completed task uses a circular check icon
+            holder.imageViewCheck.setBackground(null);
+            holder.imageViewCheck.setImageResource(R.drawable.ic_task_completed);
+            ViewGroup.LayoutParams params = holder.imageViewCheck.getLayoutParams();
+            params.width = (int) (32 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
+            params.height = (int) (32 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
+            holder.imageViewCheck.setLayoutParams(params);
+            
+            holder.textViewTaskTitle.setPaintFlags(holder.textViewTaskTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            holder.textViewTaskTitle.setAlpha(0.4f);
+            holder.textViewTime.setText("Completed " + currentTask.getDueTime());
+            holder.textViewPriorityBadge.setVisibility(View.GONE);
+            holder.layoutPriority.setVisibility(View.GONE);
         } else {
-            holder.imageViewCheck.setImageResource(R.drawable.bg_circle_outline);
-            holder.textViewTaskTitle
-                    .setPaintFlags(holder.textViewTaskTitle.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+            // Pending task uses the tall pill outline
+            holder.imageViewCheck.setImageResource(0);
+            holder.imageViewCheck.setBackgroundResource(R.drawable.bg_check_pill);
+            ViewGroup.LayoutParams params = holder.imageViewCheck.getLayoutParams();
+            params.width = (int) (10 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
+            params.height = (int) (32 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
+            holder.imageViewCheck.setLayoutParams(params);
+
+            holder.textViewTaskTitle.setPaintFlags(holder.textViewTaskTitle.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
             holder.textViewTaskTitle.setAlpha(1.0f);
-            holder.textViewTime.setText("Due\n" + currentTask.getDueTime());
+            holder.textViewTime.setText("Due " + currentTask.getDueTime());
             holder.textViewPriorityBadge.setVisibility(View.VISIBLE);
-            holder.textViewPriorityBadge.setText("Priority:\n" + currentTask.getPriority());
+            holder.layoutPriority.setVisibility(View.VISIBLE);
+            holder.textViewPriorityBadge.setText("Priority: " + currentTask.getPriority());
         }
 
         // Apply colors and secondary tag based on some mock data matching the UI
@@ -94,6 +108,16 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
         notifyDataSetChanged();
     }
 
+    public interface OnItemClickListener {
+        void onItemClick(Task task);
+    }
+
+    private OnItemClickListener listener;
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+
     class TaskHolder extends RecyclerView.ViewHolder {
         LinearLayout layoutTaskItem;
         ImageView imageViewCheck;
@@ -102,6 +126,7 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
         TextView textViewTag2;
         TextView textViewTime;
         TextView textViewPriorityBadge;
+        LinearLayout layoutPriority;
 
         public TaskHolder(@NonNull View itemView) {
             super(itemView);
@@ -112,6 +137,14 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
             textViewTag2 = itemView.findViewById(R.id.textViewTag2);
             textViewTime = itemView.findViewById(R.id.textViewTime);
             textViewPriorityBadge = itemView.findViewById(R.id.textViewPriorityBadge);
+            layoutPriority = itemView.findViewById(R.id.layoutPriority);
+
+            itemView.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onItemClick(tasks.get(position));
+                }
+            });
         }
     }
 }

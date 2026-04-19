@@ -24,4 +24,10 @@ public interface TaskDao {
 
     @Query("SELECT * FROM tasks ORDER BY dueDate ASC")
     LiveData<List<Task>> getAllTasks();
+
+    @Query("SELECT * FROM tasks WHERE dueDate >= :start AND dueDate <= :end ORDER BY dueDate ASC")
+    LiveData<List<Task>> getTasksByDate(long start, long end);
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    LiveData<Task> getTaskById(int id);
 }

@@ -16,6 +16,7 @@ import java.util.List;
 
 public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskHolder> {
     private List<Task> tasks = new ArrayList<>();
+    private OnItemClickListener listener;
 
     @NonNull
     @Override
@@ -44,6 +45,14 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskHolder> {
         notifyDataSetChanged();
     }
 
+    public interface OnItemClickListener {
+        void onItemClick(Task task);
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+
     class TaskHolder extends RecyclerView.ViewHolder {
         private TextView textViewTitle;
         private TextView textViewCategory;
@@ -56,6 +65,13 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskHolder> {
             textViewCategory = itemView.findViewById(R.id.textViewCategory);
             textViewPriority = itemView.findViewById(R.id.textViewPriority);
             textViewTime = itemView.findViewById(R.id.textViewTime);
+
+            itemView.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onItemClick(tasks.get(position));
+                }
+            });
         }
     }
 }

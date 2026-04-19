@@ -40,4 +40,11 @@
     <color name="tag_bg_shopping">#D9E3DA</color>
     <color name="tag_text_shopping">#1A5B69</color>
     
+    <!-- Calendar Screen Specific Colors -->
+    <color name="cal_accent">#1D535D</color>
+    <color name="cal_dots">#1A5B69</color>
+    <color name="cal_day_inactive">#B0C4C7</color>
+    <color name="upcoming_tag_bg">#DA983E</color>
+    <color name="time_pill_bg">#F2F7F8</color>
+    <color name="task_subtext">#5E7C84</color>
 </resources>

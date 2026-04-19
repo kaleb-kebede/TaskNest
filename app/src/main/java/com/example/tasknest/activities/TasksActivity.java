@@ -34,18 +34,17 @@ public class TasksActivity extends AppCompatActivity {
 
         final AllTaskAdapter adapter = new AllTaskAdapter();
         recyclerView.setAdapter(adapter);
+        
+        adapter.setOnItemClickListener(task -> {
+            Intent intent = new Intent(TasksActivity.this, AddEditTaskActivity.class);
+            intent.putExtra("TASK_ID", task.getId());
+            startActivity(intent);
+        });
 
         taskViewModel = new ViewModelProvider(this).get(TaskViewModel.class);
-
-        // Use dummy data directly matching the design, ignoring DB for perfect UI match
-        // of requirements
-        List<Task> mockTasks = new ArrayList<>();
-        mockTasks.add(new Task("Architectural Review with Design Team", "", 0, "3:00 PM", "High", "WORK", false));
-        mockTasks.add(new Task("Update Q3 Budget Spreadsheet", "", 0, "4:30 PM", "Med", "FINANCE", false));
-        mockTasks.add(new Task("Review Weekly Analytics", "", 0, "11:45 AM", "High", "WORK", true));
-        mockTasks.add(new Task("Order Office Supplies", "", 0, "5:00 PM", "Low", "SHOPPING", false));
-
-        adapter.setTasks(mockTasks);
+        taskViewModel.getAllTasks().observe(this, tasks -> {
+            adapter.setTasks(tasks);
+        });
 
         FloatingActionButton fabAddTask = findViewById(R.id.fabAddTask);
         fabAddTask.setOnClickListener(v -> {
@@ -63,6 +62,16 @@ public class TasksActivity extends AppCompatActivity {
         bottomNav.setOnItemSelectedListener(item -> {
             if (item.getItemId() == R.id.nav_dashboard) {
                 Intent intent = new Intent(TasksActivity.this, MainActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                return true;
+            } else if (item.getItemId() == R.id.nav_calendar) {
+                Intent intent = new Intent(TasksActivity.this, CalendarActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                return true;
+            } else if (item.getItemId() == R.id.nav_settings) {
+                Intent intent = new Intent(TasksActivity.this, SettingsActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 startActivity(intent);
                 return true;
