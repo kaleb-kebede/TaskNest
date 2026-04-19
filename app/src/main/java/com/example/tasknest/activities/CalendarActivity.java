@@ -68,9 +68,16 @@ public class CalendarActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new GridLayoutManager(this, 7));
         
         dateAdapter = new CalendarDateAdapter(date -> {
-            selectedDate = date;
-            updateSelectedDateUI();
-            observeTasksForSelectedDate();
+            if (isSameDay(date, selectedDate)) {
+                // If clicking an already selected day, add a task for that day
+                Intent intent = new Intent(CalendarActivity.this, AddEditTaskActivity.class);
+                intent.putExtra("INITIAL_DATE", date.getTimeInMillis());
+                startActivity(intent);
+            } else {
+                selectedDate = date;
+                updateSelectedDateUI();
+                observeTasksForSelectedDate();
+            }
         });
         recyclerView.setAdapter(dateAdapter);
         refreshCalendarGrid();
@@ -189,7 +196,14 @@ public class CalendarActivity extends AppCompatActivity {
 
         findViewById(R.id.fabAddTask).setOnClickListener(v -> {
             Intent intent = new Intent(CalendarActivity.this, AddEditTaskActivity.class);
+            intent.putExtra("INITIAL_DATE", selectedDate.getTimeInMillis());
             startActivity(intent);
         });
+    }
+
+    private boolean isSameDay(Calendar cal1, Calendar cal2) {
+        if (cal1 == null || cal2 == null) return false;
+        return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
+               cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
     }
 }

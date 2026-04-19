@@ -51,6 +51,21 @@ public class AddEditTaskActivity extends AppCompatActivity {
         
         taskViewModel = new ViewModelProvider(this).get(TaskViewModel.class);
 
+        // Check for pre-filled date (useful for calendar quick-add)
+        if (getIntent().hasExtra("INITIAL_DATE")) {
+            long initialDate = getIntent().getLongExtra("INITIAL_DATE", -1);
+            if (initialDate != -1) {
+                selectedCalendar.setTimeInMillis(initialDate);
+                updateDateText();
+                // Update the date picker as well
+                datePickerInline.updateDate(
+                    selectedCalendar.get(Calendar.YEAR),
+                    selectedCalendar.get(Calendar.MONTH),
+                    selectedCalendar.get(Calendar.DAY_OF_MONTH)
+                );
+            }
+        }
+
         // Check for edit mode
         if (getIntent().hasExtra("TASK_ID")) {
             taskId = getIntent().getIntExtra("TASK_ID", -1);
