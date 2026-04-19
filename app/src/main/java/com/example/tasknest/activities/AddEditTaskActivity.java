@@ -1,14 +1,17 @@
 package com.example.tasknest.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.DatePicker;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.TimePicker;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -23,15 +26,18 @@ import java.util.Locale;
 
 public class AddEditTaskActivity extends AppCompatActivity {
     private EditText editTextTitle, editTextDescription, editTextAddTag;
-    private TextView textViewDateSelected, textViewTimeSelected;
+    private TextView textViewDateSelected, textViewTimeSelected, textViewPageTitle;
     private DatePicker datePickerInline;
     private TimePicker timePickerInline;
     private LinearLayout priorityLow, priorityMed, priorityHigh;
     private ChipGroup chipGroupCategories;
+    private ImageView buttonDelete;
     
     private String selectedPriority = "Medium";
     private Calendar selectedCalendar = Calendar.getInstance();
     private TaskViewModel taskViewModel;
+    private int taskId = -1;
+    private Task existingTask;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,9 +51,16 @@ public class AddEditTaskActivity extends AppCompatActivity {
         
         taskViewModel = new ViewModelProvider(this).get(TaskViewModel.class);
 
+        // Check for edit mode
+        if (getIntent().hasExtra("TASK_ID")) {
+            taskId = getIntent().getIntExtra("TASK_ID", -1);
+            loadTaskData();
+        }
+
         findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
         findViewById(R.id.buttonCancel).setOnClickListener(v -> finish());
         findViewById(R.id.buttonSave).setOnClickListener(v -> saveTask());
+        buttonDelete.setOnClickListener(v -> showDeleteConfirmation());
     }
 
     private void initViews() {
@@ -56,12 +69,38 @@ public class AddEditTaskActivity extends AppCompatActivity {
         editTextAddTag = findViewById(R.id.editTextAddTag);
         textViewDateSelected = findViewById(R.id.textViewDateSelected);
         textViewTimeSelected = findViewById(R.id.textViewTimeSelected);
+        textViewPageTitle = findViewById(R.id.textViewPageTitle);
         datePickerInline = findViewById(R.id.datePickerInline);
         timePickerInline = findViewById(R.id.timePickerInline);
         priorityLow = findViewById(R.id.priorityLow);
         priorityMed = findViewById(R.id.priorityMed);
         priorityHigh = findViewById(R.id.priorityHigh);
         chipGroupCategories = findViewById(R.id.chipGroupCategories);
+        buttonDelete = findViewById(R.id.buttonDelete);
+    }
+
+    private void loadTaskData() {
+        textViewPageTitle.setText("Edit Task");
+        buttonDelete.setVisibility(View.VISIBLE);
+        
+        taskViewModel.getTaskById(taskId).observe(this, task -> {
+            if (task != null && existingTask == null) { // Only load once to prevent overwriting user changes during edit
+                existingTask = task;
+                editTextTitle.setText(task.getTitle());
+                editTextDescription.setText(task.getDescription());
+                selectedCalendar.setTimeInMillis(task.getDueDate());
+                updateDateText();
+                textViewTimeSelected.setText(task.getDueTime()); // Assuming we don't need to parse for the picker yet
+                selectPriority(task.getPriority());
+                
+                // Load tags
+                chipGroupCategories.removeAllViews();
+                if (task.getCategory() != null && !task.getCategory().isEmpty()) {
+                    String[] tags = task.getCategory().split(", ");
+                    for (String tag : tags) addChip(tag);
+                }
+            }
+        });
     }
 
     private void setupPickers() {
@@ -126,10 +165,6 @@ public class AddEditTaskActivity extends AppCompatActivity {
     }
 
     private void setupCategoryTags() {
-        // Mock some initial tags
-        addChip("Work");
-        addChip("Project A");
-
         editTextAddTag.setOnEditorActionListener((v, actionId, event) -> {
             String tag = editTextAddTag.getText().toString().trim();
             if (!tag.isEmpty()) {
@@ -166,12 +201,34 @@ public class AddEditTaskActivity extends AppCompatActivity {
             if (i < chipGroupCategories.getChildCount() - 1) categories.append(", ");
         }
 
-        Task newTask = new Task(title, description, selectedCalendar.getTimeInMillis(), 
-                textViewTimeSelected.getText().toString(), selectedPriority, 
-                categories.toString(), false);
-        
-        taskViewModel.insert(newTask);
-        Toast.makeText(this, "Task Saved!", Toast.LENGTH_SHORT).show();
+        if (taskId == -1) {
+            Task newTask = new Task(title, description, selectedCalendar.getTimeInMillis(), 
+                    textViewTimeSelected.getText().toString(), selectedPriority, 
+                    categories.toString(), false);
+            taskViewModel.insert(newTask);
+            Toast.makeText(this, "Task Created!", Toast.LENGTH_SHORT).show();
+        } else {
+            existingTask.setId(taskId); // Ensure ID is preserved
+            Task updatedTask = new Task(title, description, selectedCalendar.getTimeInMillis(), 
+                    textViewTimeSelected.getText().toString(), selectedPriority, 
+                    categories.toString(), existingTask.isCompleted());
+            updatedTask.setId(taskId);
+            taskViewModel.update(updatedTask);
+            Toast.makeText(this, "Task Updated!", Toast.LENGTH_SHORT).show();
+        }
         finish();
+    }
+
+    private void showDeleteConfirmation() {
+        new AlertDialog.Builder(this)
+            .setTitle("Delete Task")
+            .setMessage("Are you sure you want to delete this task? This action cannot be undone.")
+            .setPositiveButton("DELETE", (dialog, which) -> {
+                taskViewModel.delete(existingTask);
+                Toast.makeText(this, "Task Deleted", Toast.LENGTH_SHORT).show();
+                finish();
+            })
+            .setNegativeButton("CANCEL", null)
+            .show();
     }
 }

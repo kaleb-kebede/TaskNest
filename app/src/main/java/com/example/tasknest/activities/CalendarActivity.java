@@ -91,6 +91,12 @@ public class CalendarActivity extends AppCompatActivity {
         taskAdapter = new CalendarTaskAdapter();
         recyclerView.setAdapter(taskAdapter);
 
+        taskAdapter.setOnItemClickListener(task -> {
+            Intent intent = new Intent(CalendarActivity.this, AddEditTaskActivity.class);
+            intent.putExtra("TASK_ID", task.getId());
+            startActivity(intent);
+        });
+
         observeTasksForSelectedDate();
     }
 

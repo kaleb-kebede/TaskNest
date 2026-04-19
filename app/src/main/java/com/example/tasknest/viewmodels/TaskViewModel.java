@@ -61,4 +61,8 @@ public class TaskViewModel extends AndroidViewModel {
         
         return taskDao.getTasksByDate(start, end);
     }
+
+    public LiveData<Task> getTaskById(int id) {
+        return taskDao.getTaskById(id);
+    }
 }

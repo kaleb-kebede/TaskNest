@@ -34,6 +34,12 @@ public class TasksActivity extends AppCompatActivity {
 
         final AllTaskAdapter adapter = new AllTaskAdapter();
         recyclerView.setAdapter(adapter);
+        
+        adapter.setOnItemClickListener(task -> {
+            Intent intent = new Intent(TasksActivity.this, AddEditTaskActivity.class);
+            intent.putExtra("TASK_ID", task.getId());
+            startActivity(intent);
+        });
 
         taskViewModel = new ViewModelProvider(this).get(TaskViewModel.class);
         taskViewModel.getAllTasks().observe(this, tasks -> {

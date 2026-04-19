@@ -72,6 +72,16 @@ public class CalendarTaskAdapter extends RecyclerView.Adapter<CalendarTaskAdapte
         notifyDataSetChanged();
     }
 
+    public interface OnItemClickListener {
+        void onItemClick(Task task);
+    }
+
+    private OnItemClickListener listener;
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+
     class TaskHolder extends RecyclerView.ViewHolder {
         TextView textViewTaskTitle, textViewCategory, textViewAMPM, textViewTimeLarge;
         LinearLayout layoutTimeIndicator;
@@ -87,6 +97,13 @@ public class CalendarTaskAdapter extends RecyclerView.Adapter<CalendarTaskAdapte
             star1 = itemView.findViewById(R.id.star1);
             star2 = itemView.findViewById(R.id.star2);
             star3 = itemView.findViewById(R.id.star3);
+
+            itemView.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onItemClick(tasks.get(position));
+                }
+            });
         }
     }
 }

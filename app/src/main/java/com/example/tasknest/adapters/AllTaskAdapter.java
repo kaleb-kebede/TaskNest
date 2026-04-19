@@ -108,6 +108,16 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
         notifyDataSetChanged();
     }
 
+    public interface OnItemClickListener {
+        void onItemClick(Task task);
+    }
+
+    private OnItemClickListener listener;
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+
     class TaskHolder extends RecyclerView.ViewHolder {
         LinearLayout layoutTaskItem;
         ImageView imageViewCheck;
@@ -128,6 +138,13 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
             textViewTime = itemView.findViewById(R.id.textViewTime);
             textViewPriorityBadge = itemView.findViewById(R.id.textViewPriorityBadge);
             layoutPriority = itemView.findViewById(R.id.layoutPriority);
+
+            itemView.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onItemClick(tasks.get(position));
+                }
+            });
         }
     }
 }
