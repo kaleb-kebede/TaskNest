@@ -1,5 +1,7 @@
 package com.example.tasknest.adapters;
 
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +20,15 @@ import java.util.List;
 
 public class CalendarTaskAdapter extends RecyclerView.Adapter<CalendarTaskAdapter.TaskHolder> {
     private List<Task> tasks = new ArrayList<>();
+    private OnItemClickListener listener;
+
+    public interface OnItemClickListener {
+        void onItemClick(Task task);
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
 
     @NonNull
     @Override
@@ -32,7 +43,6 @@ public class CalendarTaskAdapter extends RecyclerView.Adapter<CalendarTaskAdapte
         holder.textViewTaskTitle.setText(task.getTitle());
         holder.textViewCategory.setText(task.getCategory());
 
-        // Extract Hour:Min and AM/PM from "10:45 AM"
         String time = task.getDueTime();
         if (time != null && time.contains(" ")) {
             String[] parts = time.split(" ");
@@ -40,7 +50,6 @@ public class CalendarTaskAdapter extends RecyclerView.Adapter<CalendarTaskAdapte
             holder.textViewAMPM.setText(parts[1]);
         }
 
-        // Star rating based on priority
         int stars = 1;
         if ("High".equalsIgnoreCase(task.getPriority())) stars = 3;
         else if ("Medium".equalsIgnoreCase(task.getPriority()) || "Med".equalsIgnoreCase(task.getPriority())) stars = 2;
@@ -48,17 +57,15 @@ public class CalendarTaskAdapter extends RecyclerView.Adapter<CalendarTaskAdapte
         holder.star2.setVisibility(stars >= 2 ? View.VISIBLE : View.GONE);
         holder.star3.setVisibility(stars >= 3 ? View.VISIBLE : View.GONE);
 
-        // Styling for "Upcoming" (demo logic)
-        if (position == 2) { // Third item in mockup is "Upcoming" 
-            holder.layoutTimeIndicator.setBackgroundResource(R.drawable.bg_time_indicator);
-            holder.layoutTimeIndicator.setBackgroundTintList(android.content.res.ColorStateList.valueOf(holder.itemView.getContext().getColor(R.color.cal_accent)));
-            holder.textViewAMPM.setTextColor(holder.itemView.getContext().getColor(R.color.cal_day_inactive));
-            holder.textViewTimeLarge.setTextColor(android.graphics.Color.WHITE);
+        // Mindful Architect Styling: Highlight the first item as "Active/Now"
+        if (position == 0) {
+            holder.layoutTimeIndicator.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#DA983E")));
+            holder.textViewAMPM.setTextColor(Color.WHITE);
+            holder.textViewTimeLarge.setTextColor(Color.WHITE);
         } else {
-            holder.layoutTimeIndicator.setBackgroundResource(R.drawable.bg_time_indicator);
-            holder.layoutTimeIndicator.setBackgroundTintList(null);
-            holder.textViewAMPM.setTextColor(holder.itemView.getContext().getColor(R.color.cal_day_inactive));
-            holder.textViewTimeLarge.setTextColor(holder.itemView.getContext().getColor(R.color.cal_accent));
+            holder.layoutTimeIndicator.setBackgroundTintList(ColorStateList.valueOf(Color.WHITE));
+            holder.textViewAMPM.setTextColor(Color.parseColor("#B0C4C7"));
+            holder.textViewTimeLarge.setTextColor(Color.parseColor("#1D535D"));
         }
     }
 
@@ -70,16 +77,6 @@ public class CalendarTaskAdapter extends RecyclerView.Adapter<CalendarTaskAdapte
     public void setTasks(List<Task> tasks) {
         this.tasks = tasks;
         notifyDataSetChanged();
-    }
-
-    public interface OnItemClickListener {
-        void onItemClick(Task task);
-    }
-
-    private OnItemClickListener listener;
-
-    public void setOnItemClickListener(OnItemClickListener listener) {
-        this.listener = listener;
     }
 
     class TaskHolder extends RecyclerView.ViewHolder {

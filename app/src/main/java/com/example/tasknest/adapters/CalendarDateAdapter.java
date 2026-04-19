@@ -19,6 +19,7 @@ import java.util.List;
 public class CalendarDateAdapter extends RecyclerView.Adapter<CalendarDateAdapter.DateHolder> {
     private List<Calendar> dates = new ArrayList<>();
     private Calendar selectedDate;
+    private Calendar currentViewMonth;
     private List<Calendar> taskDates = new ArrayList<>();
     private OnDateClickListener listener;
 
@@ -45,17 +46,21 @@ public class CalendarDateAdapter extends RecyclerView.Adapter<CalendarDateAdapte
 
         boolean isSelected = isSameDay(date, selectedDate);
         boolean hasTask = hasTaskOnDay(date);
+        boolean isCurrentMonth = currentViewMonth != null && date.get(Calendar.MONTH) == currentViewMonth.get(Calendar.MONTH);
 
         if (isSelected) {
-            holder.layoutDaySelection.setBackgroundResource(R.drawable.bg_calendar_selected);
+            holder.layoutDaySelection.setBackgroundResource(R.drawable.bg_priority_selector);
+            holder.layoutDaySelection.setSelected(true);
             holder.textViewDayNumber.setTextColor(Color.WHITE);
         } else {
             holder.layoutDaySelection.setBackground(null);
-            // Shade days from other months
-            if (date.get(Calendar.MONTH) != Calendar.SEPTEMBER) { // Hardcoded for demo fidelity to mockup
+            holder.layoutDaySelection.setSelected(false);
+            if (!isCurrentMonth) {
                 holder.textViewDayNumber.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.cal_day_inactive));
+                holder.textViewDayNumber.setAlpha(0.3f);
             } else {
-                holder.textViewDayNumber.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.on_surface));
+                holder.textViewDayNumber.setTextColor(Color.parseColor("#1D535D"));
+                holder.textViewDayNumber.setAlpha(1.0f);
             }
         }
 
@@ -63,7 +68,7 @@ public class CalendarDateAdapter extends RecyclerView.Adapter<CalendarDateAdapte
         if (isSelected) {
             holder.viewTaskIndicator.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
         } else {
-            holder.viewTaskIndicator.setBackgroundTintList(android.content.res.ColorStateList.valueOf(holder.itemView.getContext().getColor(R.color.cal_accent)));
+            holder.viewTaskIndicator.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#DA983E")));
         }
 
         holder.itemView.setOnClickListener(v -> {
@@ -91,9 +96,10 @@ public class CalendarDateAdapter extends RecyclerView.Adapter<CalendarDateAdapte
         return dates.size();
     }
 
-    public void setDates(List<Calendar> dates, Calendar selectedDate, List<Calendar> taskDates) {
+    public void setDates(List<Calendar> dates, Calendar selectedDate, Calendar currentViewMonth, List<Calendar> taskDates) {
         this.dates = dates;
         this.selectedDate = selectedDate;
+        this.currentViewMonth = currentViewMonth;
         this.taskDates = taskDates;
         notifyDataSetChanged();
     }

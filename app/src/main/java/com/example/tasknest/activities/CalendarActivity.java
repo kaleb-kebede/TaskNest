@@ -21,13 +21,16 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 public class CalendarActivity extends AppCompatActivity {
     private CalendarDateAdapter dateAdapter;
     private CalendarTaskAdapter taskAdapter;
-    private Calendar selectedDate;
+    private Calendar selectedDate; // The specific day selected
+    private Calendar viewDate;     // The month currently being viewed
     private TaskViewModel taskViewModel;
     private LiveData<List<Task>> currentDailyObserver;
+    private TextView textViewMonthYear;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,13 +38,29 @@ public class CalendarActivity extends AppCompatActivity {
         setContentView(R.layout.activity_calendar);
 
         taskViewModel = new ViewModelProvider(this).get(TaskViewModel.class);
-        selectedDate = Calendar.getInstance(); // Default to today
+        selectedDate = Calendar.getInstance(); 
+        viewDate = (Calendar) selectedDate.clone();
+        
+        textViewMonthYear = findViewById(R.id.textViewMonthYear);
         
         setupBottomNavigation();
         setupCalendarList();
         setupDailyTaskList();
+        setupMonthNavigation();
         
+        updateMonthHeader();
         updateSelectedDateUI();
+    }
+
+    private void setupMonthNavigation() {
+        findViewById(R.id.buttonPrevMonth).setOnClickListener(v -> {
+            viewDate.add(Calendar.MONTH, -1);
+            refreshCalendarGrid();
+        });
+        findViewById(R.id.buttonNextMonth).setOnClickListener(v -> {
+            viewDate.add(Calendar.MONTH, 1);
+            refreshCalendarGrid();
+        });
     }
 
     private void setupCalendarList() {
@@ -54,25 +73,27 @@ public class CalendarActivity extends AppCompatActivity {
             observeTasksForSelectedDate();
         });
         recyclerView.setAdapter(dateAdapter);
+        refreshCalendarGrid();
+    }
 
-        // Populate current month (dynamic populate)
+    private void refreshCalendarGrid() {
+        updateMonthHeader();
+        
         List<Calendar> dates = new ArrayList<>();
-        Calendar cal = Calendar.getInstance();
+        Calendar cal = (Calendar) viewDate.clone();
         cal.set(Calendar.DAY_OF_MONTH, 1);
-        int month = cal.get(Calendar.MONTH);
         
         // Backfill previous month days to fill first row
-        int firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1; // 0 for Sunday, 1 for Monday
-        if (firstDayOfWeek == 0) firstDayOfWeek = 7; // Adjust if Sunday is 1
+        int firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK); // 1=Sun, 2=Mon...
+        // We want MON=1, TUE=2... SUN=7 for our grid starting with SUN
         cal.add(Calendar.DAY_OF_MONTH, - (firstDayOfWeek - 1));
         
-        for (int i = 0; i < 42; i++) { // 6 weeks
+        for (int i = 0; i < 42; i++) {
             Calendar copy = (Calendar) cal.clone();
             dates.add(copy);
             cal.add(Calendar.DAY_OF_MONTH, 1);
         }
 
-        // We can observe all tasks and filter dots, but for now we'll just show the grid
         taskViewModel.getAllTasks().observe(this, tasks -> {
             List<Calendar> taskDates = new ArrayList<>();
             for (Task t : tasks) {
@@ -80,7 +101,7 @@ public class CalendarActivity extends AppCompatActivity {
                 tCal.setTimeInMillis(t.getDueDate());
                 taskDates.add(tCal);
             }
-            dateAdapter.setDates(dates, selectedDate, taskDates);
+            dateAdapter.setDates(dates, selectedDate, viewDate, taskDates);
         });
     }
 
@@ -107,13 +128,25 @@ public class CalendarActivity extends AppCompatActivity {
         currentDailyObserver = taskViewModel.getTasksByDate(selectedDate.getTimeInMillis());
         currentDailyObserver.observe(this, tasks -> {
             taskAdapter.setTasks(tasks);
+            updateTaskCountBadge(tasks.size());
         });
+    }
+
+    private void updateTaskCountBadge(int count) {
+        TextView badge = findViewById(R.id.textViewTaskCountBadge);
+        badge.setText(count + (count == 1 ? " Scheduled" : " Scheduled")); // Keep simple for now
+    }
+
+    private void updateMonthHeader() {
+        String month = viewDate.getDisplayName(Calendar.MONTH, Calendar.LONG, Locale.getDefault());
+        int year = viewDate.get(Calendar.YEAR);
+        textViewMonthYear.setText(month + "\n" + year);
     }
 
     private void updateSelectedDateUI() {
         TextView textViewDate = findViewById(R.id.textViewSelectedDate);
         int day = selectedDate.get(Calendar.DAY_OF_MONTH);
-        String monthName = selectedDate.getDisplayName(Calendar.MONTH, Calendar.LONG, java.util.Locale.getDefault());
+        String monthName = selectedDate.getDisplayName(Calendar.MONTH, Calendar.LONG, Locale.getDefault());
         String suffix = getDayOfMonthSuffix(day);
         textViewDate.setText("Tasks for " + monthName + "\n" + day + suffix);
     }
@@ -152,6 +185,11 @@ public class CalendarActivity extends AppCompatActivity {
                 return true;
             }
             return item.getItemId() == R.id.nav_calendar;
+        });
+
+        findViewById(R.id.fabAddTask).setOnClickListener(v -> {
+            Intent intent = new Intent(CalendarActivity.this, AddEditTaskActivity.class);
+            startActivity(intent);
         });
     }
 }
