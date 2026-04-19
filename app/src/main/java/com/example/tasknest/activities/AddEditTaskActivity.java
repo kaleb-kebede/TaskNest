@@ -1,17 +1,177 @@
 package com.example.tasknest.activities;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.DatePicker;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.TimePicker;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tasknest.R;
+import com.example.tasknest.models.Task;
+import com.example.tasknest.viewmodels.TaskViewModel;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
+import java.util.Calendar;
+import java.util.Locale;
 
 public class AddEditTaskActivity extends AppCompatActivity {
+    private EditText editTextTitle, editTextDescription, editTextAddTag;
+    private TextView textViewDateSelected, textViewTimeSelected;
+    private DatePicker datePickerInline;
+    private TimePicker timePickerInline;
+    private LinearLayout priorityLow, priorityMed, priorityHigh;
+    private ChipGroup chipGroupCategories;
+    
+    private String selectedPriority = "Medium";
+    private Calendar selectedCalendar = Calendar.getInstance();
+    private TaskViewModel taskViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit_task);
-        setTitle("Add/Edit Task");
+
+        initViews();
+        setupPickers();
+        setupPrioritySelection();
+        setupCategoryTags();
+        
+        taskViewModel = new ViewModelProvider(this).get(TaskViewModel.class);
+
+        findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
+        findViewById(R.id.buttonCancel).setOnClickListener(v -> finish());
+        findViewById(R.id.buttonSave).setOnClickListener(v -> saveTask());
+    }
+
+    private void initViews() {
+        editTextTitle = findViewById(R.id.editTextTitle);
+        editTextDescription = findViewById(R.id.editTextDescription);
+        editTextAddTag = findViewById(R.id.editTextAddTag);
+        textViewDateSelected = findViewById(R.id.textViewDateSelected);
+        textViewTimeSelected = findViewById(R.id.textViewTimeSelected);
+        datePickerInline = findViewById(R.id.datePickerInline);
+        timePickerInline = findViewById(R.id.timePickerInline);
+        priorityLow = findViewById(R.id.priorityLow);
+        priorityMed = findViewById(R.id.priorityMed);
+        priorityHigh = findViewById(R.id.priorityHigh);
+        chipGroupCategories = findViewById(R.id.chipGroupCategories);
+    }
+
+    private void setupPickers() {
+        findViewById(R.id.layoutDatePickerHeader).setOnClickListener(v -> {
+            boolean visible = datePickerInline.getVisibility() == View.VISIBLE;
+            datePickerInline.setVisibility(visible ? View.GONE : View.VISIBLE);
+            timePickerInline.setVisibility(View.GONE);
+        });
+
+        findViewById(R.id.layoutTimePickerHeader).setOnClickListener(v -> {
+            boolean visible = timePickerInline.getVisibility() == View.VISIBLE;
+            timePickerInline.setVisibility(visible ? View.GONE : View.VISIBLE);
+            datePickerInline.setVisibility(View.GONE);
+        });
+
+        datePickerInline.init(selectedCalendar.get(Calendar.YEAR), 
+                selectedCalendar.get(Calendar.MONTH), 
+                selectedCalendar.get(Calendar.DAY_OF_MONTH), 
+                (view, year, monthOfYear, dayOfMonth) -> {
+                    selectedCalendar.set(year, monthOfYear, dayOfMonth);
+                    updateDateText();
+                });
+
+        timePickerInline.setOnTimeChangedListener((view, hourOfDay, minute) -> {
+            selectedCalendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
+            selectedCalendar.set(Calendar.MINUTE, minute);
+            updateTimeText();
+        });
+        
+        updateDateText();
+        updateTimeText();
+    }
+
+    private void updateDateText() {
+        String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", 
+                selectedCalendar.get(Calendar.MONTH) + 1, 
+                selectedCalendar.get(Calendar.DAY_OF_MONTH), 
+                selectedCalendar.get(Calendar.YEAR));
+        textViewDateSelected.setText(dateStr);
+    }
+
+    private void updateTimeText() {
+        int hour = selectedCalendar.get(Calendar.HOUR_OF_DAY);
+        int minute = selectedCalendar.get(Calendar.MINUTE);
+        String amPm = hour >= 12 ? "PM" : "AM";
+        int displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+        textViewTimeSelected.setText(String.format(Locale.getDefault(), "%02d:%02d %s", displayHour, minute, amPm));
+    }
+
+    private void setupPrioritySelection() {
+        priorityLow.setOnClickListener(v -> selectPriority("Low"));
+        priorityMed.setOnClickListener(v -> selectPriority("Medium"));
+        priorityHigh.setOnClickListener(v -> selectPriority("High"));
+        selectPriority("Medium");
+    }
+
+    private void selectPriority(String p) {
+        selectedPriority = p;
+        priorityLow.setSelected("Low".equals(p));
+        priorityMed.setSelected("Medium".equals(p));
+        priorityHigh.setSelected("High".equals(p));
+    }
+
+    private void setupCategoryTags() {
+        // Mock some initial tags
+        addChip("Work");
+        addChip("Project A");
+
+        editTextAddTag.setOnEditorActionListener((v, actionId, event) -> {
+            String tag = editTextAddTag.getText().toString().trim();
+            if (!tag.isEmpty()) {
+                addChip(tag);
+                editTextAddTag.setText("");
+            }
+            return true;
+        });
+    }
+
+    private void addChip(String text) {
+        Chip chip = new Chip(this);
+        chip.setText(text);
+        chip.setCloseIconVisible(true);
+        chip.setChipBackgroundColorResource(R.color.task_bg_work);
+        chip.setTextColor(getColor(R.color.cal_accent));
+        chip.setOnCloseIconClickListener(v -> chipGroupCategories.removeView(chip));
+        chipGroupCategories.addView(chip);
+    }
+
+    private void saveTask() {
+        String title = editTextTitle.getText().toString().trim();
+        String description = editTextDescription.getText().toString().trim();
+
+        if (title.isEmpty()) {
+            Toast.makeText(this, "Please enter a title", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        StringBuilder categories = new StringBuilder();
+        for (int i = 0; i < chipGroupCategories.getChildCount(); i++) {
+            Chip chip = (Chip) chipGroupCategories.getChildAt(i);
+            categories.append(chip.getText().toString());
+            if (i < chipGroupCategories.getChildCount() - 1) categories.append(", ");
+        }
+
+        Task newTask = new Task(title, description, selectedCalendar.getTimeInMillis(), 
+                textViewTimeSelected.getText().toString(), selectedPriority, 
+                categories.toString(), false);
+        
+        taskViewModel.insert(newTask);
+        Toast.makeText(this, "Task Saved!", Toast.LENGTH_SHORT).show();
+        finish();
     }
 }
