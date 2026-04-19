@@ -36,16 +36,9 @@ public class TasksActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         taskViewModel = new ViewModelProvider(this).get(TaskViewModel.class);
-
-        // Use dummy data directly matching the design, ignoring DB for perfect UI match
-        // of requirements
-        List<Task> mockTasks = new ArrayList<>();
-        mockTasks.add(new Task("Architectural Review with Design Team", "", 0, "3:00 PM", "High", "WORK", false));
-        mockTasks.add(new Task("Update Q3 Budget Spreadsheet", "", 0, "4:30 PM", "Med", "FINANCE", false));
-        mockTasks.add(new Task("Review Weekly Analytics", "", 0, "11:45 AM", "High", "WORK", true));
-        mockTasks.add(new Task("Order Office Supplies", "", 0, "5:00 PM", "Low", "SHOPPING", false));
-
-        adapter.setTasks(mockTasks);
+        taskViewModel.getAllTasks().observe(this, tasks -> {
+            adapter.setTasks(tasks);
+        });
 
         FloatingActionButton fabAddTask = findViewById(R.id.fabAddTask);
         fabAddTask.setOnClickListener(v -> {
