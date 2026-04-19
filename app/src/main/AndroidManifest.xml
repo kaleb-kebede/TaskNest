@@ -29,6 +29,11 @@
             android:exported="false"
             android:parentActivityName=".activities.MainActivity" />
 
+        <activity
+            android:name=".activities.CalendarActivity"
+            android:exported="true"
+            android:parentActivityName=".activities.MainActivity" />
+
     </application>
 
 </manifest>

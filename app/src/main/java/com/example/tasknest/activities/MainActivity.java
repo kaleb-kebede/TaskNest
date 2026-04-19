@@ -82,6 +82,11 @@ public class MainActivity extends AppCompatActivity {
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 startActivity(intent);
                 return true;
+            } else if (item.getItemId() == R.id.nav_calendar) {
+                Intent intent = new Intent(MainActivity.this, CalendarActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                return true;
             }
             return item.getItemId() == R.id.nav_dashboard;
         });

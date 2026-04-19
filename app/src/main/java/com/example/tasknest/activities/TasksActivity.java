@@ -66,6 +66,11 @@ public class TasksActivity extends AppCompatActivity {
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 startActivity(intent);
                 return true;
+            } else if (item.getItemId() == R.id.nav_calendar) {
+                Intent intent = new Intent(TasksActivity.this, CalendarActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                return true;
             }
             return item.getItemId() == R.id.nav_tasks;
         });
