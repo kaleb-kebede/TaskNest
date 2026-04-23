@@ -31,7 +31,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-black"
                     android:lineSpacingExtra="-8dp"
-                    android:text="September\n2024"
+                    android:text="September\n2026"
                     android:textColor="#1D535D"
                     android:textSize="40sp"
                     android:textStyle="bold" />

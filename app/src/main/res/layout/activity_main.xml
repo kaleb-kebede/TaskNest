@@ -61,7 +61,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="August 2024\nWeekly Overview"
+                    android:text="April 2026\nWeekly Overview"
                     android:textColor="@color/on_surface"
                     android:textSize="28sp"
                     android:textStyle="bold"
