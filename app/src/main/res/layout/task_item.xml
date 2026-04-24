@@ -1,87 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardTaskItem"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
-    android:layout_marginBottom="8dp"
-    app:cardCornerRadius="24dp"
+    android:layout_marginBottom="14dp"
+    app:cardCornerRadius="28dp"
     app:cardElevation="0dp"
     app:cardBackgroundColor="@color/surface_variant">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:orientation="horizontal"
+        android:padding="20dp"
+        android:gravity="center_vertical">
 
+        <!-- Circle Checkbox -->
+        <FrameLayout
+            android:id="@+id/frameCheckbox"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="16dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/imgCheckCircle"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/bg_check_circle_empty" />
+
+            <ImageView
+                android:id="@+id/imgCheckMark"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_check_white"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
+        <!-- Task Content -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
-            
-            <TextView
-                android:id="@+id/textViewCategory"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/chip_background"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="4dp"
-                android:text="INTERNAL"
-                android:textAllCaps="true"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
+            <!-- Priority badge -->
             <TextView
                 android:id="@+id/textViewPriority"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="! Priority: High"
-                android:textColor="@color/secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                android:background="@drawable/bg_priority_high"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
+                android:text="● HIGH"
+                android:textAllCaps="true"
+                android:textColor="#DA983E"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
 
-        <TextView
-            android:id="@+id/textViewTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Project Kickoff Meeting"
-            android:textColor="@color/on_surface"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            
+            <!-- Task Title -->
             <TextView
-                android:id="@+id/textViewTime"
-                android:layout_width="wrap_content"
+                android:id="@+id/textViewTitle"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:drawableStart="@android:drawable/ic_menu_recent_history"
-                android:drawablePadding="8dp"
-                android:text="Due 11:00 AM"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="13sp"
-                app:drawableTint="@color/on_surface_variant" />
+                android:text="Project Kickoff Meeting"
+                android:textColor="@color/on_surface"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
 
-            <ImageView
-                android:id="@+id/imageViewMore"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_alignParentEnd="true"
-                android:src="@android:drawable/ic_menu_more"
-                app:tint="@color/on_surface_variant" />
-        </RelativeLayout>
+            <!-- Category + Due time -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/textViewCategory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/chip_background"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:text="WORK"
+                    android:textAllCaps="true"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:layout_marginEnd="10dp" />
+
+                <TextView
+                    android:id="@+id/textViewTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⏰  11:00 AM"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
 
     </LinearLayout>
 

@@ -2,12 +2,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="12dp"
-    android:background="@drawable/date_item_background"
+    android:layout_marginEnd="10dp"
     android:gravity="center"
     android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="12dp">
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="14dp"
+    android:background="@drawable/date_item_background"
+    android:clickable="true"
+    android:focusable="true">
 
     <TextView
         android:id="@+id/textViewDayName"
@@ -16,17 +18,27 @@
         android:text="MON"
         android:textAllCaps="true"
         android:textColor="@color/on_surface_variant"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.08" />
 
     <TextView
         android:id="@+id/textViewDayNumber"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:text="25"
         android:textColor="@color/on_surface"
-        android:textSize="18sp"
+        android:textSize="17sp"
         android:textStyle="bold" />
+
+    <!-- Today indicator dot — only visible for today's date -->
+    <View
+        android:id="@+id/viewTodayDot"
+        android:layout_width="5dp"
+        android:layout_height="5dp"
+        android:layout_marginTop="5dp"
+        android:background="@drawable/bg_today_dot"
+        android:visibility="invisible" />
 
 </LinearLayout>
