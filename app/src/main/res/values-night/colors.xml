@@ -24,6 +24,9 @@
     <color name="icon_secondary">#6E8085</color>
     <color name="accent_orange">#DA983E</color>
     
+    <!-- Quick Stat Tiles -->
+    <color name="stat_tile_bg">#2A3B3E</color>
+    
     <!-- Tag Pill Backgrounds overrides for contrast -->
     <color name="tag_bg_work">#20383D</color>
     <color name="tag_text_work">#8EB2B8</color>
