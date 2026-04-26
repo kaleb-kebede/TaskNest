@@ -11,10 +11,10 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_pill"
-        android:backgroundTint="#DDE8E5"
+        android:backgroundTint="@color/pill_bg"
         android:padding="10dp"
         android:src="@android:drawable/ic_menu_edit"
-        app:tint="#1D535D" />
+        app:tint="@color/icon_primary" />
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -27,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Profile Information"
-            android:textColor="#333"
+            android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Email, phone, and display name"
-            android:textColor="#789DAB"
+            android:textColor="@color/text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -45,5 +45,5 @@
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:src="@android:drawable/ic_media_next"
-        app:tint="#B0C4C7" />
+        app:tint="@color/icon_secondary" />
 </RelativeLayout>

@@ -221,6 +221,9 @@ public class AddEditTaskActivity extends AppCompatActivity {
                     textViewTimeSelected.getText().toString(), selectedPriority, 
                     categories.toString(), false);
             taskViewModel.insert(newTask);
+            // Since we don't have the auto-generated DB ID instantly, generate a unique ID for the alarm
+            int generatedId = (int) (System.currentTimeMillis() & 0xfffffff); 
+            scheduleNotification(generatedId, title, description, selectedCalendar.getTimeInMillis());
             Toast.makeText(this, "Task Created!", Toast.LENGTH_SHORT).show();
         } else {
             existingTask.setId(taskId); // Ensure ID is preserved
@@ -229,9 +232,43 @@ public class AddEditTaskActivity extends AppCompatActivity {
                     categories.toString(), existingTask.isCompleted());
             updatedTask.setId(taskId);
             taskViewModel.update(updatedTask);
+            scheduleNotification(taskId, title, description, selectedCalendar.getTimeInMillis());
             Toast.makeText(this, "Task Updated!", Toast.LENGTH_SHORT).show();
         }
         finish();
+    }
+
+    private void scheduleNotification(int notificationId, String title, String desc, long timeInMillis) {
+        // Check if reminders are enabled
+        android.content.SharedPreferences prefs = getSharedPreferences(com.example.tasknest.TaskNestApplication.PREFS_NAME, MODE_PRIVATE);
+        boolean remindersEnabled = prefs.getBoolean("notif_reminders", true);
+        if (!remindersEnabled) return;
+
+        // Ensure the time is in the future
+        if (timeInMillis <= System.currentTimeMillis()) return;
+
+        android.app.AlarmManager alarmManager = (android.app.AlarmManager) getSystemService(android.content.Context.ALARM_SERVICE);
+        Intent intent = new Intent(this, com.example.tasknest.receivers.TaskReminderReceiver.class);
+        intent.putExtra(com.example.tasknest.receivers.TaskReminderReceiver.EXTRA_TASK_ID, notificationId);
+        intent.putExtra(com.example.tasknest.receivers.TaskReminderReceiver.EXTRA_TASK_TITLE, title);
+        intent.putExtra(com.example.tasknest.receivers.TaskReminderReceiver.EXTRA_TASK_DESC, desc);
+
+        int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE;
+        android.app.PendingIntent pendingIntent = android.app.PendingIntent.getBroadcast(this, notificationId, intent, flags);
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            // Check exact alarm permission on Android 12+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                if (!alarmManager.canScheduleExactAlarms()) {
+                    android.util.Log.w("AddEditTaskActivity", "Cannot schedule exact alarms. Permission denied.");
+                    return;
+                }
+            }
+            alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, timeInMillis, pendingIntent);
+        } else {
+            alarmManager.setExact(android.app.AlarmManager.RTC_WAKEUP, timeInMillis, pendingIntent);
+        }
+        android.util.Log.d("AddEditTaskActivity", "Scheduled alarm for " + timeInMillis);
     }
 
     private void showDeleteConfirmation() {
