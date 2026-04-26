@@ -500,7 +500,7 @@
         android:layout_gravity="bottom"
         app:fabAlignmentMode="center"
         app:hideOnScroll="true"
-        android:backgroundTint="@color/white"
+        android:backgroundTint="@color/surface"
         app:elevation="8dp">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
