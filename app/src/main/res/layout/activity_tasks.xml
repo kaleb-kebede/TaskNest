@@ -58,7 +58,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="All Tasks"
-                android:textColor="#333333"
+                android:textColor="@color/text_primary"
                 android:fontFamily="sans-serif-black"
                 android:textSize="40sp"
                 android:textStyle="bold" />
@@ -87,11 +87,11 @@
                     android:background="@drawable/bg_rounded_search"
                     android:drawableStart="@android:drawable/ic_menu_search"
                     android:drawablePadding="16dp"
-                    android:drawableTint="#B0C4C7"
+                    android:drawableTint="@color/icon_secondary"
                     android:hint="Search tasks..."
                     android:paddingHorizontal="24dp"
                     android:textSize="15sp"
-                    android:textColorHint="#B0C4C7" />
+                    android:textColorHint="@color/icon_secondary" />
 
                 <ImageView
                     android:layout_width="56dp"
@@ -124,7 +124,7 @@
                         android:paddingHorizontal="28dp"
                         android:paddingVertical="12dp"
                         android:background="@drawable/bg_pill"
-                        android:backgroundTint="#1D535D"
+                        android:backgroundTint="@color/icon_primary"
                         android:textColor="@color/white"
                         android:textSize="14sp"
                         android:textStyle="bold"
@@ -190,14 +190,14 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:src="@drawable/ic_lightbulb"
-                    app:tint="#D5953E"
+                    app:tint="@color/accent_orange"
                     android:layout_marginBottom="24dp" />
                     
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Next Big Project Idea?"
-                    android:textColor="#1D535D"
+                    android:textColor="@color/icon_primary"
                     android:textStyle="bold"
                     android:textSize="28sp"
                     android:layout_marginBottom="8dp" />
@@ -206,7 +206,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Start a draft to keep your momentum going."
-                    android:textColor="#789DAB"
+                    android:textColor="@color/text_secondary"
                     android:textSize="15sp"
                     android:layout_marginBottom="32dp" />
                     
@@ -217,7 +217,7 @@
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     android:textSize="16sp"
-                    android:backgroundTint="#1D535D"
+                    android:backgroundTint="@color/icon_primary"
                     android:textColor="@color/white"
                     android:paddingHorizontal="32dp"
                     app:cornerRadius="16dp" />
@@ -257,7 +257,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="WORKSPACE PRO TIP"
-                            android:textColor="#B0C4C7"
+                            android:textColor="@color/icon_secondary"
                             android:textSize="12sp"
                             android:letterSpacing="0.1"
                             android:textStyle="bold"

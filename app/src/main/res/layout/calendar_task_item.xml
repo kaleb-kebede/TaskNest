@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="AM"
-            android:textColor="#B0C4C7"
+            android:textColor="@color/icon_secondary"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-black"
             android:text="09:00"
-            android:textColor="#1D535D"
+            android:textColor="@color/icon_primary"
             android:textSize="20sp"
             android:textStyle="bold"
             android:layout_marginTop="-2dp" />
@@ -58,7 +58,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="Architectural Review - Phase 1"
-            android:textColor="#1D535D"
+            android:textColor="@color/icon_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
 
@@ -74,12 +74,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill"
-                android:backgroundTint="#DDE8E5"
+                android:backgroundTint="@color/pill_bg"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="6dp"
                 android:text="WORK"
                 android:textAllCaps="true"
-                android:textColor="#1D535D"
+                android:textColor="@color/icon_primary"
                 android:textSize="10sp"
                 android:fontFamily="sans-serif-medium"
                 android:textStyle="bold" />
@@ -121,6 +121,6 @@
         android:layout_width="22dp"
         android:layout_height="22dp"
         android:src="@drawable/ic_chevron_right"
-        app:tint="#B0C4C7" />
+        app:tint="@color/icon_secondary" />
 
 </LinearLayout>

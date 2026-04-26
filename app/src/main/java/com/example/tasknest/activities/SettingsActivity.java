@@ -27,6 +27,21 @@ public class SettingsActivity extends AppCompatActivity {
             finish();
         });
 
+        findViewById(R.id.layoutAppearance).setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, AppearanceSettingsActivity.class);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.layoutNotifications).setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, NotificationSettingsActivity.class);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.layoutAbout).setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, AboutActivity.class);
+            startActivity(intent);
+        });
+
         FloatingActionButton fabAddTask = findViewById(R.id.fabAddTask);
         fabAddTask.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, AddEditTaskActivity.class);

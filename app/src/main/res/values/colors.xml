@@ -47,4 +47,14 @@
     <color name="upcoming_tag_bg">#DA983E</color>
     <color name="time_pill_bg">#F2F7F8</color>
     <color name="task_subtext">#5E7C84</color>
+
+    <!-- Semantic Theme Colors extracted for Dark Mode -->
+    <color name="bg_screen">#F2F5F2</color>
+    <color name="text_primary">#333333</color>
+    <color name="text_secondary">#789DAB</color>
+    <color name="pill_bg">#DDE8E5</color>
+    <color name="icon_primary">#1D535D</color>
+    <color name="divider_color">#E0EBF0</color>
+    <color name="icon_secondary">#B0C4C7</color>
+    <color name="accent_orange">#D5953E</color>
 </resources>
