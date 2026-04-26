@@ -1,16 +1,15 @@
 package com.example.tasknest.adapters;
 
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
+import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tasknest.R;
@@ -20,7 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHolder> {
+
     private List<Task> tasks = new ArrayList<>();
+    private OnItemClickListener listener;
+    private OnCheckToggleListener checkToggleListener;
 
     @NonNull
     @Override
@@ -32,70 +34,121 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
 
     @Override
     public void onBindViewHolder(@NonNull TaskHolder holder, int position) {
-        Task currentTask = tasks.get(position);
+        Task task = tasks.get(position);
 
-        holder.textViewTaskTitle.setText(currentTask.getTitle());
-        String category = currentTask.getCategory() != null ? currentTask.getCategory().toUpperCase() : "";
+        // Title
+        holder.textViewTaskTitle.setText(task.getTitle());
+
+        // Category tag
+        String category = task.getCategory() != null ? task.getCategory().toUpperCase() : "GENERAL";
         holder.textViewTag1.setText(category);
 
-        if (currentTask.isCompleted()) {
-            // Completed task uses a circular check icon
-            holder.imageViewCheck.setBackground(null);
-            holder.imageViewCheck.setImageResource(R.drawable.ic_task_completed);
-            ViewGroup.LayoutParams params = holder.imageViewCheck.getLayoutParams();
-            params.width = (int) (32 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
-            params.height = (int) (32 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
-            holder.imageViewCheck.setLayoutParams(params);
-            
-            holder.textViewTaskTitle.setPaintFlags(holder.textViewTaskTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.textViewTaskTitle.setAlpha(0.4f);
-            holder.textViewTime.setText("Completed " + currentTask.getDueTime());
-            holder.textViewPriorityBadge.setVisibility(View.GONE);
-            holder.layoutPriority.setVisibility(View.GONE);
-        } else {
-            // Pending task uses the tall pill outline
-            holder.imageViewCheck.setImageResource(0);
-            holder.imageViewCheck.setBackgroundResource(R.drawable.bg_check_pill);
-            ViewGroup.LayoutParams params = holder.imageViewCheck.getLayoutParams();
-            params.width = (int) (10 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
-            params.height = (int) (32 * holder.itemView.getContext().getResources().getDisplayMetrics().density);
-            holder.imageViewCheck.setLayoutParams(params);
+        // Due time
+        String timeLabel = task.isCompleted()
+                ? "✓ Completed"
+                : (task.getDueTime() != null ? "Due " + task.getDueTime() : "");
+        holder.textViewTime.setText(timeLabel);
 
-            holder.textViewTaskTitle.setPaintFlags(holder.textViewTaskTitle.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
-            holder.textViewTaskTitle.setAlpha(1.0f);
-            holder.textViewTime.setText("Due " + currentTask.getDueTime());
-            holder.textViewPriorityBadge.setVisibility(View.VISIBLE);
-            holder.layoutPriority.setVisibility(View.VISIBLE);
-            holder.textViewPriorityBadge.setText("Priority: " + currentTask.getPriority());
-        }
+        // Completion state
+        applyCompletionState(holder, task.isCompleted());
 
-        // Apply colors and secondary tag based on some mock data matching the UI
-        holder.textViewTag2.setVisibility(View.GONE);
-        int ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_default);
-        int tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_work);
-        int tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_work);
+        // Priority badge + accent strip + card background
+        applyPriorityAndCategory(holder, task.getPriority(), category);
 
-        if ("WORK".equals(category)) {
-            ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_work);
-            tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_work);
-            tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_work);
-            if ("High".equals(currentTask.getPriority()) && !currentTask.isCompleted()) {
-                holder.textViewTag2.setVisibility(View.VISIBLE);
-                holder.textViewTag2.setText("CRITICAL");
+        // CRITICAL secondary badge
+        boolean showCritical = "High".equals(task.getPriority())
+                && "WORK".equals(category) && !task.isCompleted();
+        holder.textViewTag2.setVisibility(showCritical ? View.VISIBLE : View.GONE);
+
+        // Checkbox toggle
+        holder.frameCheckbox.setOnClickListener(v -> {
+            int pos = holder.getAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && checkToggleListener != null) {
+                checkToggleListener.onCheckToggle(tasks.get(pos));
             }
-        } else if ("FINANCE".equals(category)) {
-            ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_finance);
-            tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_finance);
-            tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_finance);
-        } else if ("SHOPPING".equals(category)) {
-            ctxColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.task_bg_shopping);
-            tagBgColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_bg_shopping);
-            tagTextColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.tag_text_shopping);
+        });
+
+        // Card tap → edit
+        holder.itemView.setOnClickListener(v -> {
+            int pos = holder.getAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && listener != null) {
+                listener.onItemClick(tasks.get(pos));
+            }
+        });
+    }
+
+    private void applyCompletionState(TaskHolder holder, boolean completed) {
+        if (completed) {
+            holder.imgCheckCircle.setImageResource(R.drawable.bg_check_circle_done);
+            holder.imgCheckMark.setVisibility(View.VISIBLE);
+            holder.textViewTaskTitle.setPaintFlags(
+                    holder.textViewTaskTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            holder.textViewTaskTitle.setAlpha(0.45f);
+            holder.itemView.setAlpha(0.7f);
+            holder.textViewPriorityBadge.setVisibility(View.GONE);
+        } else {
+            holder.imgCheckCircle.setImageResource(R.drawable.bg_check_circle_empty);
+            holder.imgCheckMark.setVisibility(View.GONE);
+            holder.textViewTaskTitle.setPaintFlags(
+                    holder.textViewTaskTitle.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            holder.textViewTaskTitle.setAlpha(1f);
+            holder.itemView.setAlpha(1f);
+            holder.textViewPriorityBadge.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void applyPriorityAndCategory(TaskHolder holder, String priority, String category) {
+        // ── Accent strip color ───────────────────────────────
+        if ("High".equals(priority)) {
+            holder.viewAccentStrip.setBackgroundResource(R.drawable.bg_accent_strip_amber);
+        } else {
+            holder.viewAccentStrip.setBackgroundResource(R.drawable.bg_accent_strip_teal);
         }
 
-        holder.layoutTaskItem.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ctxColor));
-        holder.textViewTag1.setBackgroundTintList(android.content.res.ColorStateList.valueOf(tagBgColor));
-        holder.textViewTag1.setTextColor(tagTextColor);
+        // ── Priority badge ───────────────────────────────────
+        if (priority == null) priority = "Low";
+        switch (priority.trim()) {
+            case "High":
+                holder.textViewPriorityBadge.setBackgroundResource(R.drawable.bg_priority_high);
+                holder.textViewPriorityBadge.setTextColor(0xFFDA983E);
+                holder.textViewPriorityBadge.setText("HIGH");
+                break;
+            case "Medium":
+                holder.textViewPriorityBadge.setBackgroundResource(R.drawable.bg_priority_medium);
+                holder.textViewPriorityBadge.setTextColor(0xFF1A5B69);
+                holder.textViewPriorityBadge.setText("MEDIUM");
+                break;
+            default:
+                holder.textViewPriorityBadge.setBackgroundResource(R.drawable.bg_priority_low);
+                holder.textViewPriorityBadge.setTextColor(0xFF888888);
+                holder.textViewPriorityBadge.setText("LOW");
+                break;
+        }
+
+        // ── Card background + category chip color ────────────
+        switch (category) {
+            case "WORK":
+                holder.layoutTaskItem.setBackgroundResource(R.drawable.bg_task_card_work);
+                holder.textViewTag1.setBackgroundResource(R.drawable.bg_cat_chip_teal);
+                holder.textViewTag1.setTextColor(0xFF1A5B69);
+                break;
+            case "FINANCE":
+                holder.layoutTaskItem.setBackgroundResource(R.drawable.bg_task_card_finance);
+                holder.textViewTag1.setBackgroundResource(R.drawable.bg_cat_chip_amber);
+                holder.textViewTag1.setTextColor(0xFFB07030);
+                break;
+            case "SHOPPING":
+            case "PERSONAL":
+                holder.layoutTaskItem.setBackgroundResource(R.drawable.bg_task_card_personal);
+                holder.textViewTag1.setBackgroundResource(R.drawable.bg_cat_chip_teal);
+                holder.textViewTag1.setTextColor(0xFF1A5B69);
+                break;
+            default:
+                holder.layoutTaskItem.setBackgroundResource(R.drawable.bg_task_card);
+                holder.textViewTag1.setBackgroundResource(R.drawable.chip_background);
+                holder.textViewTag1.setTextColor(0xFF666666);
+                break;
+        }
     }
 
     @Override
@@ -108,43 +161,48 @@ public class AllTaskAdapter extends RecyclerView.Adapter<AllTaskAdapter.TaskHold
         notifyDataSetChanged();
     }
 
+    // ── Listeners ──────────────────────────────────────────────
     public interface OnItemClickListener {
         void onItemClick(Task task);
     }
 
-    private OnItemClickListener listener;
+    public interface OnCheckToggleListener {
+        void onCheckToggle(Task task);
+    }
 
     public void setOnItemClickListener(OnItemClickListener listener) {
         this.listener = listener;
     }
 
-    class TaskHolder extends RecyclerView.ViewHolder {
-        LinearLayout layoutTaskItem;
-        ImageView imageViewCheck;
+    public void setOnCheckToggleListener(OnCheckToggleListener listener) {
+        this.checkToggleListener = listener;
+    }
+
+    // ── ViewHolder ─────────────────────────────────────────────
+    static class TaskHolder extends RecyclerView.ViewHolder {
+        View layoutTaskItem;
+        View viewAccentStrip;
         TextView textViewTaskTitle;
         TextView textViewTag1;
         TextView textViewTag2;
         TextView textViewTime;
         TextView textViewPriorityBadge;
-        LinearLayout layoutPriority;
+        FrameLayout frameCheckbox;
+        ImageView imgCheckCircle;
+        ImageView imgCheckMark;
 
         public TaskHolder(@NonNull View itemView) {
             super(itemView);
-            layoutTaskItem = itemView.findViewById(R.id.layoutTaskItem);
-            imageViewCheck = itemView.findViewById(R.id.imageViewCheck);
-            textViewTaskTitle = itemView.findViewById(R.id.textViewTaskTitle);
-            textViewTag1 = itemView.findViewById(R.id.textViewTag1);
-            textViewTag2 = itemView.findViewById(R.id.textViewTag2);
-            textViewTime = itemView.findViewById(R.id.textViewTime);
-            textViewPriorityBadge = itemView.findViewById(R.id.textViewPriorityBadge);
-            layoutPriority = itemView.findViewById(R.id.layoutPriority);
-
-            itemView.setOnClickListener(v -> {
-                int position = getAdapterPosition();
-                if (listener != null && position != RecyclerView.NO_POSITION) {
-                    listener.onItemClick(tasks.get(position));
-                }
-            });
+            layoutTaskItem       = itemView.findViewById(R.id.layoutTaskItem);
+            viewAccentStrip      = itemView.findViewById(R.id.viewAccentStrip);
+            textViewTaskTitle    = itemView.findViewById(R.id.textViewTaskTitle);
+            textViewTag1         = itemView.findViewById(R.id.textViewTag1);
+            textViewTag2         = itemView.findViewById(R.id.textViewTag2);
+            textViewTime         = itemView.findViewById(R.id.textViewTime);
+            textViewPriorityBadge= itemView.findViewById(R.id.textViewPriorityBadge);
+            frameCheckbox        = itemView.findViewById(R.id.frameCheckbox);
+            imgCheckCircle       = itemView.findViewById(R.id.imgCheckCircle);
+            imgCheckMark         = itemView.findViewById(R.id.imgCheckMark);
         }
     }
 }

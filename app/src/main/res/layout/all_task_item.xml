@@ -1,134 +1,164 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/layoutTaskItem"
+    android:id="@+id/cardRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
     android:layout_marginBottom="16dp"
-    android:paddingVertical="24dp"
-    android:paddingHorizontal="20dp"
-    android:background="@drawable/bg_rounded_card"
-    android:gravity="center_vertical">
+    app:cardCornerRadius="28dp"
+    app:cardElevation="0dp"
+    app:cardBackgroundColor="@android:color/transparent">
 
-    <ImageView
-        android:id="@+id/imageViewCheck"
-        android:layout_width="10dp"
-        android:layout_height="32dp"
-        android:layout_marginEnd="20dp"
-        android:background="@drawable/bg_check_pill"
-        android:scaleType="centerInside" />
-
+    <!-- Actual visible card surface -->
     <LinearLayout
-        android:layout_width="0dp"
+        android:id="@+id/layoutTaskItem"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="horizontal"
+        android:background="@drawable/bg_task_card"
+        android:gravity="center_vertical"
+        android:padding="20dp">
 
-        <TextView
-            android:id="@+id/textViewTaskTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/icon_primary"
-            android:textSize="20sp"
-            android:fontFamily="sans-serif-medium"
-            android:textStyle="bold"
-            tools:text="Architectural Review with Design Team" />
+        <!-- Left accent strip (color = priority) -->
+        <View
+            android:id="@+id/viewAccentStrip"
+            android:layout_width="4dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_accent_strip_teal"
+            android:layout_marginEnd="16dp" />
 
+        <!-- Content block -->
         <LinearLayout
-            android:id="@+id/layoutTags"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="12dp">
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/textViewTag1"
+            <!-- Tags row: category chip + optional CRITICAL pill -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill"
-                android:backgroundTint="@color/pill_bg"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
-                android:textColor="@color/icon_primary"
-                android:textSize="11sp"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/textViewTag1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_cat_chip_teal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:textAllCaps="true"
+                    android:textColor="#1A5B69"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:layout_marginEnd="8dp"
+                    tools:text="WORK" />
+
+                <TextView
+                    android:id="@+id/textViewTag2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_priority_high"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:textAllCaps="true"
+                    android:textColor="#DA983E"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    tools:text="CRITICAL" />
+
+            </LinearLayout>
+
+            <!-- Task title -->
+            <TextView
+                android:id="@+id/textViewTaskTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/on_surface"
+                android:textSize="16sp"
                 android:textStyle="bold"
-                android:textAllCaps="true"
-                android:layout_marginEnd="8dp"
-                tools:text="WORK" />
+                android:lineSpacingExtra="2dp"
+                tools:text="Architectural Review with Design Team" />
 
-            <TextView
-                android:id="@+id/textViewTag2"
+            <!-- Due time -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill"
-                android:backgroundTint="#F3E2DB"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
-                android:textColor="#DA983E"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textAllCaps="true"
-                android:visibility="gone"
-                tools:visibility="visible"
-                tools:text="CRITICAL" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="10dp">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:src="@drawable/ic_clock"
+                    android:layout_marginEnd="5dp" />
+
+                <TextView
+                    android:id="@+id/textViewTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="12sp"
+                    tools:text="Due 3:00 PM" />
+
+            </LinearLayout>
+
         </LinearLayout>
-    </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="start"
-        android:layout_marginStart="16dp">
-
+        <!-- Right block: circle checkbox + priority badge -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginStart="12dp">
 
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:src="@android:drawable/ic_menu_recent_history"
-                app:tint="#5E7C84"
-                android:layout_marginEnd="4dp" />
+            <!-- Circle checkbox -->
+            <FrameLayout
+                android:id="@+id/frameCheckbox"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginBottom="8dp"
+                android:clickable="true"
+                android:focusable="true">
 
-            <TextView
-                android:id="@+id/textViewTime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="#5E7C84"
-                android:textSize="13sp"
-                tools:text="Due 3:00 PM"
-                android:fontFamily="sans-serif-medium" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/imgCheckCircle"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/bg_check_circle_empty" />
 
-        <LinearLayout
-            android:id="@+id/layoutPriority"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="8dp">
+                <ImageView
+                    android:id="@+id/imgCheckMark"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_check_white"
+                    android:visibility="gone" />
 
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:src="@android:drawable/btn_star_big_on"
-                app:tint="#DA983E"
-                android:layout_marginEnd="4dp" />
+            </FrameLayout>
 
+            <!-- Priority badge pill -->
             <TextView
                 android:id="@+id/textViewPriorityBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_priority_high"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textAllCaps="true"
                 android:textColor="#DA983E"
-                android:textSize="13sp"
-                tools:text="Priority: High"
-                android:textStyle="bold" />
+                android:textSize="9sp"
+                android:textStyle="bold"
+                tools:text="HIGH" />
+
         </LinearLayout>
+
     </LinearLayout>
-</LinearLayout>
+
+</androidx.cardview.widget.CardView>
