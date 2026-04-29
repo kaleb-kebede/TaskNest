@@ -6,6 +6,15 @@ android {
     namespace 'com.example.tasknest'
     compileSdk 34
 
+    signingConfigs {
+        release {
+            storeFile file("../tasknest-release.jks")
+            storePassword "tasknest123"
+            keyAlias "tasknest"
+            keyPassword "tasknest123"
+        }
+    }
+
     defaultConfig {
         applicationId "com.example.tasknest"
         minSdk 21
@@ -20,6 +29,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
     compileOptions {
