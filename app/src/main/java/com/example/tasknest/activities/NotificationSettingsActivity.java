@@ -21,7 +21,6 @@ import com.example.tasknest.TaskNestApplication;
 
 public class NotificationSettingsActivity extends AppCompatActivity {
 
-    private static final String CHANNEL_ID = "task_reminders_channel";
     private static final int PERMISSION_REQUEST_CODE = 101;
 
     private static final String KEY_PUSH = "notif_push";
@@ -38,8 +37,6 @@ public class NotificationSettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notification_settings);
-
-        createNotificationChannel();
 
         prefs = getSharedPreferences(TaskNestApplication.PREFS_NAME, MODE_PRIVATE);
 
@@ -70,20 +67,7 @@ public class NotificationSettingsActivity extends AppCompatActivity {
         });
     }
 
-    private void createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            CharSequence name = "Task Reminders";
-            String description = "Channel for TaskNest reminders and updates";
-            int importance = NotificationManager.IMPORTANCE_HIGH;
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
-            channel.setDescription(description);
 
-            NotificationManager notificationManager = getSystemService(NotificationManager.class);
-            if (notificationManager != null) {
-                notificationManager.createNotificationChannel(channel);
-            }
-        }
-    }
 
     private void checkPermissionsAndNotify() {
         if (Build.VERSION.SDK_INT >= 33) {
@@ -96,7 +80,7 @@ public class NotificationSettingsActivity extends AppCompatActivity {
     }
 
     private void sendTestNotification() {
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, TaskNestApplication.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle("TaskNest")
                 .setContentText("Success! Notifications are active")

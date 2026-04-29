@@ -68,6 +68,38 @@ public class MainActivity extends AppCompatActivity {
         setupTaskList();
         setupBottomNavigation();
         observeTasks();
+        checkPermissions();
+    }
+
+    private void checkPermissions() {
+        // Notification permission for Android 13+
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) 
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                androidx.core.app.ActivityCompat.requestPermissions(this, 
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1001);
+            }
+        }
+
+        // Exact alarm permission for Android 12+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            android.app.AlarmManager alarmManager = (android.app.AlarmManager) getSystemService(android.content.Context.ALARM_SERVICE);
+            if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
+                showExactAlarmPermissionDialog();
+            }
+        }
+    }
+
+    private void showExactAlarmPermissionDialog() {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Reminders Precision")
+            .setMessage("To ensure reminders work correctly even when the app is closed, TaskNest needs the 'Alarms & Reminders' permission.")
+            .setPositiveButton("GO TO SETTINGS", (dialog, which) -> {
+                Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                startActivity(intent);
+            })
+            .setNegativeButton("NOT NOW", null)
+            .show();
     }
 
     // ── View Binding ───────────────────────────────────────────

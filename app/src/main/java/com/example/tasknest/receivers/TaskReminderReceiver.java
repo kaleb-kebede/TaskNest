@@ -12,14 +12,14 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.tasknest.R;
+import com.example.tasknest.activities.MainActivity;
+import com.example.tasknest.TaskNestApplication;
 
-public class TaskReminderReceiver extends BroadcastReceiver {
+    public class TaskReminderReceiver extends BroadcastReceiver {
 
     public static final String EXTRA_TASK_ID = "task_id";
     public static final String EXTRA_TASK_TITLE = "task_title";
     public static final String EXTRA_TASK_DESC = "task_desc";
-
-    private static final String CHANNEL_ID = "task_reminders_channel";
 
     // No receive method
 
@@ -34,18 +34,35 @@ public class TaskReminderReceiver extends BroadcastReceiver {
         if (title == null) title = "Task Reminder";
         if (desc == null) desc = "You have a task due now.";
 
+        // Debug Toast
+        final String finalTitle = title;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            android.widget.Toast.makeText(context, "Task Reminder Fired: " + finalTitle, android.widget.Toast.LENGTH_LONG).show();
+        });
+
         // Verify permission for Android 13+
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             Log.w("TaskReminderReceiver", "Notification permission not granted, skipping notification.");
             return;
         }
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle(title)
+        // Create an Intent to open the app when the notification is clicked
+        android.app.PendingIntent contentIntent = android.app.PendingIntent.getActivity(
+                context, 
+                taskId, 
+                new android.content.Intent(context, MainActivity.class), 
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE
+        );
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, TaskNestApplication.CHANNEL_ID)
+                .setSmallIcon(R.drawable.logo_tasknest)
+                .setContentTitle("Task Reminder: " + title)
                 .setContentText(desc)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(desc)) // Support long descriptions
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true);
+                .setContentIntent(contentIntent)
+                .setAutoCancel(true)
+                .setColor(ContextCompat.getColor(context, R.color.cal_accent)); // Brand color accent
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
         

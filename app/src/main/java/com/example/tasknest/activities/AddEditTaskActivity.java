@@ -217,6 +217,10 @@ public class AddEditTaskActivity extends AppCompatActivity {
         }
 
         if (taskId == -1) {
+            // Professional precision: zero out seconds and milliseconds
+            selectedCalendar.set(Calendar.SECOND, 0);
+            selectedCalendar.set(Calendar.MILLISECOND, 0);
+
             Task newTask = new Task(title, description, selectedCalendar.getTimeInMillis(), 
                     textViewTimeSelected.getText().toString(), selectedPriority, 
                     categories.toString(), false);
@@ -227,6 +231,10 @@ public class AddEditTaskActivity extends AppCompatActivity {
             Toast.makeText(this, "Task Created!", Toast.LENGTH_SHORT).show();
         } else {
             existingTask.setId(taskId); // Ensure ID is preserved
+            // Professional precision: zero out seconds and milliseconds
+            selectedCalendar.set(Calendar.SECOND, 0);
+            selectedCalendar.set(Calendar.MILLISECOND, 0);
+
             Task updatedTask = new Task(title, description, selectedCalendar.getTimeInMillis(), 
                     textViewTimeSelected.getText().toString(), selectedPriority, 
                     categories.toString(), existingTask.isCompleted());
@@ -244,8 +252,21 @@ public class AddEditTaskActivity extends AppCompatActivity {
         boolean remindersEnabled = prefs.getBoolean("notif_reminders", true);
         if (!remindersEnabled) return;
 
-        // Ensure the time is in the future
-        if (timeInMillis <= System.currentTimeMillis()) return;
+        // Robustness: If the time is in the past (common when zeroing seconds for current minute),
+        // adjust to the next minute or handle gracefully.
+        long now = System.currentTimeMillis();
+        if (timeInMillis <= now) {
+            android.util.Log.w("AddEditTaskActivity", "Time is in the past, adjusting to future...");
+            // If it's the current minute, we can't really "fix" it easily without moving to next minute
+            // but for now, let's just return to avoid past alarms which don't fire on some OS versions.
+            // Or better: add 1 minute if it's within the current minute.
+            if (now - timeInMillis < 60000) {
+                timeInMillis += 60000;
+            } else {
+                android.util.Log.e("AddEditTaskActivity", "Target time is too far in the past. Skipping alarm.");
+                return;
+            }
+        }
 
         android.app.AlarmManager alarmManager = (android.app.AlarmManager) getSystemService(android.content.Context.ALARM_SERVICE);
         Intent intent = new Intent(this, com.example.tasknest.receivers.TaskReminderReceiver.class);
@@ -257,18 +278,22 @@ public class AddEditTaskActivity extends AppCompatActivity {
         android.app.PendingIntent pendingIntent = android.app.PendingIntent.getBroadcast(this, notificationId, intent, flags);
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            // Check exact alarm permission on Android 12+
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                 if (!alarmManager.canScheduleExactAlarms()) {
-                    android.util.Log.w("AddEditTaskActivity", "Cannot schedule exact alarms. Permission denied.");
+                    showExactAlarmPermissionDialog();
                     return;
                 }
             }
+            
+            // Pro-level reliability: Use setAlarmClock for exact delivery even in Doze mode
+            android.app.AlarmManager.AlarmClockInfo alarmClockInfo = new android.app.AlarmManager.AlarmClockInfo(timeInMillis, pendingIntent);
+            alarmManager.setAlarmClock(alarmClockInfo, pendingIntent);
+        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, timeInMillis, pendingIntent);
         } else {
             alarmManager.setExact(android.app.AlarmManager.RTC_WAKEUP, timeInMillis, pendingIntent);
         }
-        android.util.Log.d("AddEditTaskActivity", "Scheduled alarm for " + timeInMillis);
+        android.util.Log.d("AddEditTaskActivity", "Scheduled professional alarm for " + timeInMillis + " (ID: " + notificationId + ")");
     }
 
     private void showDeleteConfirmation() {
@@ -282,5 +307,19 @@ public class AddEditTaskActivity extends AppCompatActivity {
             })
             .setNegativeButton("CANCEL", null)
             .show();
+    }
+
+    private void showExactAlarmPermissionDialog() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Exact Reminders Required")
+                .setMessage("To ensure your reminders pop up at the exact time you set, TaskNest needs the 'Alarms & Reminders' permission.")
+                .setPositiveButton("GO TO SETTINGS", (dialog, which) -> {
+                    Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                    startActivity(intent);
+                })
+                .setNegativeButton("NOT NOW", null)
+                .show();
+        }
     }
 }
