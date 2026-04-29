@@ -169,7 +169,7 @@ public class MainActivity extends AppCompatActivity {
     private void setupTaskList() {
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setHasFixedSize(true);
+        recyclerView.setHasFixedSize(false);
 
         adapter = new TaskAdapter();
         recyclerView.setAdapter(adapter);
