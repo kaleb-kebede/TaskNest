@@ -23,13 +23,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         setupBottomNavigation();
 
-        findViewById(R.id.buttonSave).setOnClickListener(v -> {
-            Toast.makeText(this, "Settings Saved!", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(SettingsActivity.this, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
-        });
+
 
         SharedPreferences prefs = getSharedPreferences(TaskNestApplication.PREFS_NAME, MODE_PRIVATE);
         int currentTheme = prefs.getInt(TaskNestApplication.KEY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);

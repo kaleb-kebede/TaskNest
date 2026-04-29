@@ -195,30 +195,7 @@
                     app:tint="@color/icon_secondary" />
             </RelativeLayout>
 
-            <LinearLayout
-                android:id="@+id/buttonSave"
-                android:layout_width="260dp"
-                android:layout_height="72dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_pill"
-                android:backgroundTint="@color/accent_orange"
-                android:gravity="center"
-                android:elevation="4dp"
-                android:layout_marginBottom="40dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Save Changes"
-                    android:textColor="@color/white"
-                    android:textStyle="bold"
-                    android:textSize="18sp"
-                    android:layout_marginEnd="12dp" />
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/checkbox_on_background"
-                    app:tint="@color/white" />
-            </LinearLayout>
+
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
