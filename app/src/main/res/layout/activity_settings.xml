@@ -29,23 +29,6 @@
                 android:fontFamily="sans-serif-black"
                 android:textStyle="bold" />
 
-            <!-- ACCOUNT Section -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ACCOUNT"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
-                android:layout_marginBottom="12dp" />
-
-            <include layout="@layout/view_settings_item"
-                android:id="@+id/itemProfile"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="32dp" />
-
             <!-- PREFERENCES Section -->
             <TextView
                 android:layout_width="wrap_content"
