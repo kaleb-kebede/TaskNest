@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.tasknest.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.materialswitch.MaterialSwitch;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.appcompat.app.AppCompatDelegate;
 import android.content.SharedPreferences;
 import com.example.tasknest.TaskNestApplication;
@@ -35,7 +35,7 @@ public class SettingsActivity extends AppCompatActivity {
         int currentTheme = prefs.getInt(TaskNestApplication.KEY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
         boolean isDarkMode = (currentTheme == AppCompatDelegate.MODE_NIGHT_YES);
 
-        MaterialSwitch switchDarkMode = findViewById(R.id.switchDarkMode);
+        SwitchCompat switchDarkMode = findViewById(R.id.switchDarkMode);
         switchDarkMode.setChecked(isDarkMode);
 
         switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
