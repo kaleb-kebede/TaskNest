@@ -9,6 +9,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.tasknest.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.appcompat.app.AppCompatDelegate;
+import android.content.SharedPreferences;
+import com.example.tasknest.TaskNestApplication;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -19,17 +23,27 @@ public class SettingsActivity extends AppCompatActivity {
 
         setupBottomNavigation();
 
-        findViewById(R.id.buttonSave).setOnClickListener(v -> {
-            Toast.makeText(this, "Settings Saved!", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(SettingsActivity.this, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
+
+
+        SharedPreferences prefs = getSharedPreferences(TaskNestApplication.PREFS_NAME, MODE_PRIVATE);
+        int currentTheme = prefs.getInt(TaskNestApplication.KEY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        boolean isDarkMode = (currentTheme == AppCompatDelegate.MODE_NIGHT_YES);
+
+        SwitchCompat switchDarkMode = findViewById(R.id.switchDarkMode);
+        switchDarkMode.setChecked(isDarkMode);
+
+        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            int newTheme = isChecked ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO;
+            
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putInt(TaskNestApplication.KEY_THEME, newTheme);
+            editor.apply();
+
+            AppCompatDelegate.setDefaultNightMode(newTheme);
         });
 
         findViewById(R.id.layoutAppearance).setOnClickListener(v -> {
-            Intent intent = new Intent(SettingsActivity.this, AppearanceSettingsActivity.class);
-            startActivity(intent);
+            switchDarkMode.setChecked(!switchDarkMode.isChecked());
         });
 
         findViewById(R.id.layoutNotifications).setOnClickListener(v -> {

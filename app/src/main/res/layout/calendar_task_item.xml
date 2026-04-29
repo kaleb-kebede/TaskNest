@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
     android:background="@drawable/bg_rounded_card"
-    android:backgroundTint="#F2F7F8"
+    android:backgroundTint="@color/surface_container"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="20dp"
@@ -18,7 +18,7 @@
         android:layout_width="76dp"
         android:layout_height="76dp"
         android:background="@drawable/bg_pill"
-        android:backgroundTint="#FFFFFF"
+        android:backgroundTint="@color/surface"
         android:gravity="center"
         android:orientation="vertical">
 

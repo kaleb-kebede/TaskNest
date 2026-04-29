@@ -101,27 +101,7 @@
 
                     </FrameLayout>
 
-                    <!-- Avatar circle with initials -->
-                    <FrameLayout
-                        android:layout_width="44dp"
-                        android:layout_height="44dp">
 
-                        <View
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_avatar_circle" />
-
-                        <TextView
-                            android:id="@+id/textViewAvatarInitials"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="T"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                    </FrameLayout>
 
                 </LinearLayout>
 
@@ -500,7 +480,7 @@
         android:layout_gravity="bottom"
         app:fabAlignmentMode="center"
         app:hideOnScroll="true"
-        android:backgroundTint="@color/white"
+        android:backgroundTint="@color/surface"
         app:elevation="8dp">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView

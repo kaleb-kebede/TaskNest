@@ -29,23 +29,6 @@
                 android:fontFamily="sans-serif-black"
                 android:textStyle="bold" />
 
-            <!-- ACCOUNT Section -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ACCOUNT"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
-                android:layout_marginBottom="12dp" />
-
-            <include layout="@layout/view_settings_item"
-                android:id="@+id/itemProfile"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="32dp" />
-
             <!-- PREFERENCES Section -->
             <TextView
                 android:layout_width="wrap_content"
@@ -88,24 +71,23 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Appearance"
+                            android:text="Dark Mode"
                             android:textColor="@color/text_primary"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Light, dark, and theme accents"
+                            android:text="Toggle dark mode on or off"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp" />
                     </LinearLayout>
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchDarkMode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:src="@android:drawable/ic_media_next"
-                        app:tint="@color/icon_secondary" />
+                        android:layout_centerVertical="true" />
                 </RelativeLayout>
 
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color" android:layout_marginHorizontal="20dp" />
@@ -155,60 +137,7 @@
                 </RelativeLayout>
             </LinearLayout>
 
-            <!-- DATA Section -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="DATA"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
-                android:layout_marginBottom="12dp" />
 
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_settings_card"
-                android:padding="20dp"
-                android:layout_marginBottom="32dp">
-                <ImageView
-                    android:id="@+id/iconSync"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_pill"
-                    android:backgroundTint="@color/pill_bg"
-                    android:padding="10dp"
-                    android:src="@android:drawable/stat_notify_sync"
-                    app:tint="@color/icon_primary" />
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_toEndOf="@id/iconSync"
-                    android:layout_marginStart="16dp"
-                    android:orientation="vertical">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Sync &amp; Backup"
-                        android:textColor="@color/text_primary"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Last synced: 2 minutes ago"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
-                </LinearLayout>
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:src="@android:drawable/ic_media_next"
-                    app:tint="@color/icon_secondary" />
-            </RelativeLayout>
 
             <!-- APP INFO Section -->
             <TextView
@@ -266,30 +195,7 @@
                     app:tint="@color/icon_secondary" />
             </RelativeLayout>
 
-            <LinearLayout
-                android:id="@+id/buttonSave"
-                android:layout_width="260dp"
-                android:layout_height="72dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_pill"
-                android:backgroundTint="@color/accent_orange"
-                android:gravity="center"
-                android:elevation="4dp"
-                android:layout_marginBottom="40dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Save Changes"
-                    android:textColor="@color/white"
-                    android:textStyle="bold"
-                    android:textSize="18sp"
-                    android:layout_marginEnd="12dp" />
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/checkbox_on_background"
-                    app:tint="@color/white" />
-            </LinearLayout>
+
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -302,7 +208,7 @@
         app:fabCradleMargin="10dp"
         app:fabCradleRoundedCornerRadius="10dp"
         app:fabCradleVerticalOffset="10dp"
-        android:backgroundTint="@color/white">
+        android:backgroundTint="@color/surface">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNavigationView"
@@ -310,6 +216,9 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
             android:background="@android:color/transparent"
+            app:labelVisibilityMode="labeled"
+            app:itemIconTint="@color/bottom_nav_item_selector"
+            app:itemTextColor="@color/bottom_nav_item_selector"
             app:menu="@menu/bottom_nav_menu" />
     </com.google.android.material.bottomappbar.BottomAppBar>
 

@@ -20,6 +20,9 @@
     <color name="transparent_teal">#261A5B69</color> <!-- 15% opacity primary -->
     
     <!-- All Tasks Screen Specific Colors -->
+    <!-- Quick Stat Tiles -->
+    <color name="stat_tile_bg">#ECF1ED</color>
+    
     <!-- Card Backgrounds -->
     <color name="task_bg_work">#ECF1ED</color>
     <color name="task_bg_finance">#F6F2EC</color>

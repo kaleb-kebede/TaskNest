@@ -64,10 +64,11 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/textViewTaskCount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="You have 8 tasks to complete today."
-                android:textColor="#5E7C84"
+                android:textColor="@color/text_secondary"
                 android:textSize="16sp"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="32dp" />
@@ -81,6 +82,7 @@
                 android:gravity="center_vertical">
 
                 <EditText
+                    android:id="@+id/editTextSearch"
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
@@ -91,6 +93,9 @@
                     android:hint="Search tasks..."
                     android:paddingHorizontal="24dp"
                     android:textSize="15sp"
+                    android:inputType="text"
+                    android:imeOptions="actionSearch"
+                    android:singleLine="true"
                     android:textColorHint="@color/icon_secondary" />
 
                 <ImageView
@@ -136,8 +141,8 @@
                         android:paddingHorizontal="28dp"
                         android:paddingVertical="12dp"
                         android:background="@drawable/bg_pill"
-                        android:backgroundTint="#ECF1ED"
-                        android:textColor="#4A5F64"
+                        android:backgroundTint="@color/chip_unselected_bg"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginEnd="12dp"/>
@@ -148,8 +153,8 @@
                         android:paddingHorizontal="28dp"
                         android:paddingVertical="12dp"
                         android:background="@drawable/bg_pill"
-                        android:backgroundTint="#ECF1ED"
-                        android:textColor="#4A5F64"
+                        android:backgroundTint="@color/chip_unselected_bg"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginEnd="12dp"/>
@@ -160,28 +165,145 @@
                         android:paddingHorizontal="28dp"
                         android:paddingVertical="12dp"
                         android:background="@drawable/bg_pill"
-                        android:backgroundTint="#ECF1ED"
-                        android:textColor="#4A5F64"
+                        android:backgroundTint="@color/chip_unselected_bg"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </HorizontalScrollView>
 
+            <!-- Pending section header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Pending"
+                    android:textColor="@color/on_surface"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/textViewPendingCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_priority_medium"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="0"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Pending RecyclerView -->
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerViewAllTasks"
+                android:id="@+id/recyclerViewPending"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
-                tools:itemCount="4"
-                tools:listitem="@layout/all_task_item"
-                android:layout_marginBottom="32dp" />
+                android:clipToPadding="false"
+                tools:listitem="@layout/all_task_item" />
+
+            <!-- Empty pending state -->
+            <LinearLayout
+                android:id="@+id/layoutPendingEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="24dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🎉 All caught up!"
+                    android:textColor="@color/on_surface"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No pending tasks right now."
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Completed section header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Completed"
+                    android:textColor="@color/on_surface"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/textViewCompletedCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_check_circle_done"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="0"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Completed RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewCompleted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:clipToPadding="false"
+                android:layout_marginBottom="32dp"
+                tools:listitem="@layout/all_task_item" />
+
+            <!-- Empty completed state -->
+            <LinearLayout
+                android:id="@+id/layoutCompletedEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="20dp"
+                android:layout_marginBottom="32dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No completed tasks yet."
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
             <!-- Next Big Project Idea Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_rounded_card"
-                android:backgroundTint="#F2F7F8"
+                android:backgroundTint="@color/surface_container"
                 android:padding="32dp"
                 android:orientation="vertical"
                 android:layout_marginBottom="32dp">
@@ -211,6 +333,7 @@
                     android:layout_marginBottom="32dp" />
                     
                 <Button
+                    android:id="@+id/btnCreateNew"
                     android:layout_width="wrap_content"
                     android:layout_height="60dp"
                     android:text="Create New"
@@ -284,7 +407,7 @@
         android:layout_gravity="bottom"
         app:fabAlignmentMode="center"
         app:hideOnScroll="true"
-        android:backgroundTint="@color/white">
+        android:backgroundTint="@color/surface">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNavigationView"
